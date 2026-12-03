@@ -36,4 +36,22 @@ class InspectorTests(unittest.TestCase):
    (f/'reference.md').write_text('modified')
    self.assertEqual(plan(p,s,cfg)['skills'][0]['status'],'DIFFERS — REVIEW')
    self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'notes')
+ def test_live_http_report(self):
+  from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+  from functools import partial
+  from threading import Thread
+  from json import loads
+  demo=Path(__file__).resolve().parents[1]/'demo'
+  srv=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(demo)))
+  thread=Thread(target=srv.serve_forever,daemon=True);thread.start()
+  try:
+   with tempfile.TemporaryDirectory() as d:
+    out=Path(d)/'report'
+    doc=run(demo,{'platform':'web','required_skills':[],'routes':['/'],'widths':[320,1280]},f'http://127.0.0.1:{srv.server_port}',out)
+    self.assertEqual(doc['verdict'],'BLOCK')
+    self.assertTrue(any(x['id']=='WEB.HTTP' and x['status']=='PASS' for x in doc['checks']),doc)
+    self.assertTrue(any(x['id']=='MOB-002' and x['status']=='FAIL' for x in doc['checks']),doc)
+    self.assertTrue((out/'screen-0-320.png').is_file())
+    self.assertEqual(loads((out/'report.json').read_text())['verdict'],'BLOCK')
+  finally:srv.shutdown();srv.server_close();thread.join()
 if __name__=='__main__':unittest.main()
