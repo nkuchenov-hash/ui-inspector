@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: nkuchenov-hash/ui-inspector
-          ref: a63f891e0e6a5a899bc937eac60257aaa4d77861
+          ref: e0f36ce71eb310f65e112468bc43e750f9ca6228
           path: inspector
           persist-credentials: false
       - uses: actions/setup-python@v5
