@@ -162,4 +162,26 @@ def lab_view(home, runs, query):
                             (f"layout-{stem}.json", "Layout-shift measurements")):
         if artifact in refs and (directory / artifact).is_file():
             body += f'<p><a href="{prefix}{artifact}">{label}</a></p>'
+    scenarios = {}
+    for row in checks:
+        if not row["scope"].startswith(available[image] + " / "):
+            continue
+        if row["id"] not in ("UX.STRESS", "WEB.GESTURES", "WEB.MOTION"):
+            continue
+        group = scenarios.setdefault(row["scope"], {"rows": [], "refs": set()})
+        group["rows"].append((row["id"], row["status"], row["message"]))
+        group["refs"].update(ref for ref in row["evidence"].split(" | ")
+                             if re.fullmatch(r"scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)", ref)
+                             and (directory / ref).is_file())
+    if scenarios:
+        body += "<section><h2>Interaction scenarios</h2>"
+        for scope, group in scenarios.items():
+            body += f"<h3>{escape(scope.split(' / ')[-1])}</h3>"
+            body += table(("Rule", "Status", "Result"), group["rows"], "Scenario results")
+            for ref in sorted(group["refs"]):
+                if ref.endswith(".png"):
+                    body += f'<figure><figcaption>Scenario capture</figcaption><img src="{prefix}{ref}" alt="Screenshot after local scenario"></figure>'
+                else:
+                    body += f'<p><a href="{prefix}{ref}">Scenario measurement JSON</a></p>'
+        body += "</section>"
     return shell("Lab", body)
