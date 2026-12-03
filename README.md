@@ -1,4 +1,4 @@
-# UI Inspector v0.1.1
+# UI Inspector v0.2.0
 
 Independent, read-only repository and browser quality auditor. The current version is a CLI with HTML and JSON reports, not a hosted application.
 
@@ -20,10 +20,40 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, skill installation and centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, automatic upstream skill retrieval and centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
 
 ## Next milestone
 Confirm self-tests in GitHub Actions; then pilot a private web repository using a real staging URL and a complete route inventory. Add reusable CI integration, project-specific design rules, accessibility and runtime coverage before release enforcement.
+
+## Reviewed Skills manager
+
+Use a locally reviewed checkout of a trusted source (e.g. the `skills/` directory in https://github.com/emilkowalski/skills). Review its license and instructions first. No remote code is executed.
+
+```sh
+python skills_manager.py /path/to/project --source /path/to/reviewed/skills
+python skills_manager.py /path/to/project --source /path/to/reviewed/skills --apply --approved /path/to/approved.json
+```
+
+The first command reports recommended packages, absent packages and differences with full tree hashes. The approved JSON must map each new package name to its reviewed source digest. Existing differing packages are never overwritten automatically. This does not prove that the agent actually used the skill.
+
+## Connect another GitHub repository
+
+Add this reusable workflow to the target repository, replacing the staging URL with an authorized test environment via a repository variable. Start in report-only mode; turn on enforcement only after coverage is verified. Reports remain in the calling repository's Actions artifacts. Never publish private project data.
+
+```yaml
+name: UI quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  audit:
+    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@f67fd465b04efdf322000e47f1ba0007e99ec1b1
+    with:
+      staging-url: ${{ vars.UI_STAGING_URL }}
+      enforce: false
+```
+
+The workflow checks a running URL, not necessarily the exact commit; use a commit-specific preview URL for regression or release decisions. No native device certification or AI review is implied. Keep workflow access and report storage private for private applications.
