@@ -3,7 +3,7 @@ import argparse, datetime, hashlib, html, json, os, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSION="0.3.0"
+VERSION="0.4.0"
 DEFAULTS={"web":["mobile-native","break-ui","emil-design-eng","review-animations","animation-performance"],"expo":["animate-expo","break-ui"],"native":[],"unknown":[]}
 
 def item(id,status,message,evidence="",scope="repository",severity="required"):
@@ -117,6 +117,11 @@ def browser(base,cfg,out,fixture=None):
                         ok=response is not None and 200<=response.status<400
                         rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
                         if not ok: continue
+                    if cfg.get("_visual_dir"):
+                        from visual import check
+                        diff=f"diff-{ri}-{width}.png"
+                        v=check(out/pic,Path(cfg["_visual_dir"]),scope,out/diff,cfg["name"],cfg.get("visual_channel_tolerance",16),cfg.get("visual_changed_limit",0.005))
+                        rows.append(item("VIS-001",v["status"],v["reason"],pic+(" | "+diff if (out/diff).is_file() else ""),scope))
                     rows+=design_checks(page,cfg,scope,pic)
                     rows+=accessibility_hints(page,scope,pic)
                     overflow=d["scrollWidth"]-width
@@ -130,6 +135,7 @@ def browser(base,cfg,out,fixture=None):
                 except Exception as e: rows.append(item("WEB.SCREEN","NOT TESTED",str(e),scope=scope))
                 finally: ctx.close()
         b.close()
+    if not cfg.get("_visual_dir"): rows.append(item("VIS-001","NOT TESTED","No approved visual baseline configured.",severity="advisory"))
     for id,msg in [("WEB.DEVICE","Physical device not tested."),("WEB.GESTURES","Explicit interaction scenarios needed."),("WEB.MOTION","Motion quality not implemented.")]:
         rows.append(item(id,"NOT TESTED",msg,severity="advisory"))
     return rows
@@ -142,10 +148,15 @@ def report(out,doc):
     for r in doc["checks"]:
         e=r["evidence"]; pic=e.split(" | ",1)[0]; evidence=esc(e)
         if re.fullmatch(r"screen-\d+-\d+\.png",pic) and (out/pic).is_file(): evidence=f'<a href="{pic}">Screenshot</a> '+esc(e[len(pic):])
+        tail=e.split(" | ",1)[-1]
+        if re.fullmatch(r"diff-\d+-\d+\.png",tail) and (out/tail).is_file(): evidence+=f' <a href="{tail}">Pixel diff</a>'
         rows.append("<tr>"+"".join("<td>"+esc(r[k])+"</td>" for k in ("status","id","scope","message"))+"<td>"+evidence+"</td></tr>")
     (out/"index.html").write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI Inspector</title><style>body{font:15px system-ui;margin:2rem}table{border-collapse:collapse;width:100%}td,th{padding:.6rem;border-bottom:1px solid #ccc;text-align:left;overflow-wrap:anywhere}td:first-child{font-weight:bold}</style><h1>UI Inspector</h1><p>'+esc(doc["project"])+" · "+esc(doc["verdict"])+'</p><p>PASS only applies to the named check.</p><table><thead><tr><th>Status</th><th>Rule</th><th>Scope</th><th>Result</th><th>Evidence</th></tr></thead><tbody>'+"".join(rows)+"</tbody></table>",encoding="utf-8")
 
 def run(root,cfg,base,out):
+    cfg={**cfg,"name":cfg.get("name",root.name)}
+    cfg.pop("_visual_dir",None)
+    if cfg.get("visual_baseline"): cfg["_visual_dir"]=str(inside(root,cfg["visual_baseline"]))
     platform,rows=repository(root,cfg)
     if platform=="web":
         try: rows+=browser(base,cfg,out)
