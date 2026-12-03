@@ -1,0 +1,22 @@
+{
+  "name": "Example",
+  "platform": "web",
+  "routes": [
+    "/"
+  ],
+  "widths": [
+    320,
+    360,
+    390,
+    430,
+    1280
+  ],
+  "required_skills": [
+    "mobile-native",
+    "break-ui",
+    "emil-design-eng",
+    "review-animations",
+    "animation-performance"
+  ],
+  "skill_hashes": {}
+}
