@@ -22,6 +22,7 @@ class ProjectTests(unittest.TestCase):
    srv,token=create_server(Path(d),0);t=threading.Thread(target=srv.serve_forever,daemon=True);t.start()
    base=f'http://127.0.0.1:{srv.server_port}'
    try:
+    self.assertEqual(urllib.request.urlopen(base+'/healthz').read(),b'{"status":"ok"}')
     with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(base+'/')
     self.assertEqual(e.exception.code,403)
     client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
