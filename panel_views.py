@@ -13,8 +13,8 @@ nav{display:flex;flex-wrap:wrap;gap:8px 16px;border-bottom:var(--rule)}
 h1{font-size:28px;margin:0 0 16px}h2{font-size:19px;margin:0 0 8px}
 section{padding:16px 0;border-bottom:var(--rule)}
 label{display:block;margin:var(--gap) 0}
-input:not([type=hidden]),button,select{min-height:44px;font:inherit;border:var(--rule);border-radius:4px;padding:8px 12px}
-input:not([type=hidden]){display:block;width:min(100%,480px)}
+input:not([type=hidden]),button,select,textarea{min-height:44px;font:inherit;border:var(--rule);border-radius:4px;padding:8px 12px}
+input:not([type=hidden]),textarea{display:block;width:min(100%,480px)}
 a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
 :focus-visible{outline:2px solid Highlight;outline-offset:2px}
 .scroll{overflow:auto}
