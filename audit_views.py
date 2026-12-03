@@ -150,14 +150,16 @@ def lab_view(home, runs, query):
                        f'style="left:{left:.3f}%;top:{top:.3f}%;width:{width:.3f}%;height:{height:.3f}%"></span>')
             body += table(("Computed property", "Value"), element["style"].items(), "Selected element styles")
     body += f'<div class="capture-pair"><figure><figcaption>Current</figcaption><div class="capture">{markup}{overlay}</div></figure>'
+    refs = {ref for row in checks if row["scope"] == available[image]
+            for ref in row["evidence"].split(" | ")}
     baseline = f"baseline-{stem}.png"
-    if (directory / baseline).is_file():
+    if baseline in refs and (directory / baseline).is_file():
         body += (f'<figure><figcaption>Approved baseline</figcaption>'
                  f'<img src="{prefix}{baseline}" alt="Approved baseline screenshot"></figure>')
     body += '</div>'
     for artifact, label in ((f"diff-{stem}.png", "Pixel differences"),
                             (f"axe-{stem}.json", "Accessibility evidence"),
                             (f"layout-{stem}.json", "Layout-shift measurements")):
-        if (directory / artifact).is_file():
+        if artifact in refs and (directory / artifact).is_file():
             body += f'<p><a href="{prefix}{artifact}">{label}</a></p>'
     return shell("Lab", body)

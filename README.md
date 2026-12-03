@@ -1,10 +1,11 @@
-# UI Inspector v0.4.0
+# UI Inspector
 
-Independent, read-only repository and browser quality auditor. The current version includes a CLI, HTML and JSON reports, local project registry and a loopback-only browser control panel. It is not a hosted multi-user service.
+Repository and browser quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
 
 ## Run locally
 
 ```sh
+npm ci --ignore-scripts
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 python -m unittest discover -s tests -v
@@ -20,7 +21,7 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, automatic upstream skill retrieval and hosted centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical devices, native adapters, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
@@ -37,7 +38,7 @@ python skills_manager.py /path/to/project --source /path/to/reviewed/skills
 python skills_manager.py /path/to/project --source /path/to/reviewed/skills --apply --approved /path/to/approved.json
 ```
 
-The first command reports recommended packages, absent packages and differences with full tree hashes. The approved JSON must map each new package name to its reviewed source digest. Existing differing packages are never overwritten automatically. This does not prove that the agent actually used the skill.
+The first command reports recommended packages, absent packages and differences with full tree hashes. The approved JSON maps each new package name to its reviewed source digest. To replace one installed version, select `--update SKILL` and provide an approval entry with both `installed` and `replacement` tree hashes. This does not prove that the agent actually used the skill.
 
 ## Connect another GitHub repository
 
@@ -74,7 +75,7 @@ python projects.py audit example
 python projects.py dashboard --open
 ```
 
-The panel does not clone remote repositories or run project build scripts. Start the project separately; GitHub reusable audit workflow remains a separate integration path.
+The panel can snapshot a GitHub branch. Start the target separately and connect its authorized preview URL. The reusable GitHub workflow provides a CI integration path.
 
 ## Visual regression
 
@@ -96,7 +97,7 @@ Add `design_checks` to the project configuration, e.g.:
 {"design_checks":[{"id":"DSG-PRIMARY-FONT","selector":".primary","property":"font-size","expected":"16px"}]}
 ```
 
-Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. Current accessibility checks are preliminary heuristics, not a full WCAG audit.
+Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. axe-core verifies applicable automated rules. Manual WCAG and assistive-technology coverage remains separate.
 
 CI also produces a synthetic UI audit report as an Actions artifact. Its deliberately defective demo is not a real project audit.
 
@@ -141,6 +142,7 @@ upstream checkout. The command keeps license and digest metadata with the versio
 
 ```sh
 python skill_catalog.py --platform web
+python skill_catalog.py --fetch-package emil break-ui
 python skill_catalog.py --import-package emil break-ui /path/to/emil/skills
 ```
 

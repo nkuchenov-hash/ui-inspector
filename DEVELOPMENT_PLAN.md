@@ -8,12 +8,12 @@ passed on this exact revision. Preserve reusable CLI, report paths, and approved
 |---|---|---|---|
 | 1. Repository audit | Complete | GitHub read access | Inventory refs, review code and CI, reproduce 12 baseline tests |
 | 2. Core | Verified in local tests | 1 | Missing evidence and untested required checks block release, existing report consumers work |
-| 3. Skills Manager | Pinned local import verified; upgrades and usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
+| 3. Skills Manager | Pinned fetch/import and hash-approved install/update; usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
 | 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
 | 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
 | 6. Test engine | Chromium, axe, layout shift, baselines and extra emulation profiles | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
 | 7. AI reviewer | CLI adapter implemented; real provider and workflow validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
-| 8. GitHub | Public snapshot implemented; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
+| 8. GitHub | Live public snapshot verified; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
 | 9. UI | All ten local sections, report filters, capture comparison and element inspection | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
 | 10. Integration tests | Core unit and browser tests pass in CI; reusable workflow verification added | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
 | 11. Self-audit | 30 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |

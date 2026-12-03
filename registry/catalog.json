@@ -351,6 +351,298 @@
       "applicability": [
         "web"
       ]
+    },
+    {
+      "id": "PROFILE",
+      "description": "Target platform identified",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "repository",
+      "pass_criterion": "Known project platform",
+      "evidence": "Manifest evidence",
+      "remediation": "Declare the expected platform when detection is inconclusive.",
+      "tests": [
+        "test_no_runtime_is_incomplete"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
+    },
+    {
+      "id": "WEB.RUN",
+      "description": "Browser runtime available",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Authorized URL and browser session available",
+      "evidence": "Navigation result or launch error",
+      "remediation": "Supply a running staging URL and installed browser.",
+      "tests": [
+        "test_no_runtime_is_incomplete"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.COVERAGE",
+      "description": "Explicit route and viewport coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "configuration",
+      "pass_criterion": "Nonempty route and viewport inventories",
+      "evidence": "Configured routes and widths",
+      "remediation": "Define the required screen matrix.",
+      "tests": [
+        "test_empty_coverage_never_passes"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.MOBILE",
+      "description": "Mobile browser coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "configuration",
+      "pass_criterion": "A mobile viewport is included",
+      "evidence": "Viewport matrix",
+      "remediation": "Include a supported mobile browser profile.",
+      "tests": [
+        "test_browser_profiles_apply_actual_media_settings"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.SCREEN",
+      "description": "Capture completed",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Browser completed all capture steps",
+      "evidence": "Capture or browser error",
+      "remediation": "Investigate failed navigation or browser operations.",
+      "tests": [
+        "test_live_http_report"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.VIEWPORT",
+      "description": "Mobile viewport constrains CSS layout",
+      "source": "emil",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Viewport metadata sets width=device-width",
+      "evidence": "Captured document metadata and screenshot",
+      "remediation": "Declare the mobile CSS viewport.",
+      "tests": [
+        "test_browser_detects_overflow"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.DEVICE",
+      "description": "Physical-device browser coverage",
+      "source": "emil",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "device",
+      "pass_criterion": "Required devices completed the scenarios",
+      "evidence": "Device and OS information with scenario results",
+      "remediation": "Run the same scenarios on a supported physical device.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.GESTURES",
+      "description": "Gesture scenario coverage",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "device",
+      "pass_criterion": "Required swipe and gesture workflows completed",
+      "evidence": "Scenario recording and assertions",
+      "remediation": "Run project-defined touch workflows.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.MOTION",
+      "description": "Animation scenario coverage",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "trace",
+      "pass_criterion": "Expected response and frame timing observed in scripted interactions",
+      "evidence": "Interaction trace and frame recording",
+      "remediation": "Record motion under normal and reduced-motion preferences.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "AI.USAGE",
+      "description": "Skill activation evidenced by the development workflow",
+      "source": "emil",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "workflow telemetry",
+      "pass_criterion": "Trusted execution event identifies skill version and work scope",
+      "evidence": "Verified workflow events",
+      "remediation": "Collect activation records from the development tool.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "any"
+      ]
+    },
+    {
+      "id": "SKILL.DUPLICATE",
+      "description": "Duplicate skill names need review",
+      "source": "project",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "repository",
+      "pass_criterion": "No unresolved skill name collision",
+      "evidence": "Tracked skill paths",
+      "remediation": "Resolve naming and activation scope.",
+      "tests": [],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
+    },
+    {
+      "id": "RUNTIME",
+      "description": "Runtime adapter coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "platform adapter",
+      "pass_criterion": "Required platform runtime checks completed",
+      "evidence": "Platform-specific evidence",
+      "remediation": "Run the required native or desktop adapter.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "any"
+      ]
+    },
+    {
+      "id": "A11Y.TITLE",
+      "description": "Document title preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "A11Y.LANG",
+      "description": "Document language preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "A11Y.NAME",
+      "description": "Control names preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "A11Y.ALT",
+      "description": "Rendered image alt attribute preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     }
   ]
 }

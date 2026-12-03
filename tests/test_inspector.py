@@ -25,7 +25,7 @@ class InspectorTests(unittest.TestCase):
    r=browser(None,{'routes':[],'widths':[320]},Path(d),fixture='<html></html>')
    self.assertEqual(r[0]['status'],'NOT TESTED')
  def test_reviewed_skill_installation(self):
-  from skills_manager import plan,apply
+  from skills_manager import plan,apply,update
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'project';p.mkdir();s=Path(d)/'source';s.mkdir();f=s/'mobile-native';f.mkdir();(f/'SKILL.md').write_text('reviewed');(f/'reference.md').write_text('notes')
    cfg={'platform':'web','required_skills':['mobile-native']}
@@ -36,6 +36,11 @@ class InspectorTests(unittest.TestCase):
    (f/'reference.md').write_text('modified')
    self.assertEqual(plan(p,s,cfg)['skills'][0]['status'],'DIFFERS — REVIEW')
    self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'notes')
+   changed=plan(p,s,cfg)['skills'][0]
+   with self.assertRaises(ValueError):update(p,s,cfg,'mobile-native',{})
+   approved={'mobile-native':{'installed':changed['installed_digest'],'replacement':changed['source_digest']}}
+   self.assertEqual(update(p,s,cfg,'mobile-native',approved)['skills'][0]['status'],'CURRENT')
+   self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'modified')
  def test_live_http_report(self):
   from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
   from functools import partial

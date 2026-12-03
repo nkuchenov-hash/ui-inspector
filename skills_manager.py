@@ -51,13 +51,54 @@ def apply(root,source,cfg,approved):
             stage.rename(dest)
     return plan(root,source,cfg)
 
+
+def update(root, source, cfg, name, approved):
+    rows = {row["name"]: row for row in plan(root, source, cfg)["skills"]}
+    row = rows.get(name)
+    if not row or row["status"] != "DIFFERS — REVIEW":
+        raise ValueError("Select an installed skill with a differing reviewed version")
+    old, new = row["installed_digest"], row["source_digest"]
+    if approved.get(name) != {"installed": old, "replacement": new}:
+        raise ValueError("An update requires approval of the installed and replacement tree hashes")
+    dest = Path(row["destination"])
+    recovery = dest.parent / f".{name}.update-recovery"
+    recovery.mkdir()
+    backup = recovery / "previous"
+    staging = recovery / "next"
+    try:
+        shutil.copytree(Path(row["source"]), staging, symlinks=True)
+        if digest_tree(staging) != new or digest_tree(dest) != old:
+            raise ValueError("Package changed during copying")
+        dest.rename(backup)
+        try:
+            staging.rename(dest)
+        except OSError:
+            if not dest.exists():
+                backup.rename(dest)
+            raise
+    finally:
+        if backup.exists() and not dest.exists():
+            backup.rename(dest)
+        if not backup.exists() or (dest.exists() and digest_tree(dest) == new):
+            shutil.rmtree(recovery)
+    return plan(root, source, cfg)
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("project",type=Path);p.add_argument("--source",type=Path,required=True,help="Local directory containing reviewed skill folders")
-    p.add_argument("--apply",action="store_true");p.add_argument("--approved",type=Path,help="JSON map skill name to approved SHA256 tree digest")
+    operation = p.add_mutually_exclusive_group()
+    operation.add_argument("--apply",action="store_true")
+    operation.add_argument("--update",metavar="SKILL")
+    p.add_argument("--approved",type=Path,help="JSON map of approved package hashes")
     a=p.parse_args();root=a.project.resolve();source=a.source.resolve()
     if not root.is_dir() or not source.is_dir():p.error("Project and source directories must exist")
     c=root/"ui-inspector.json";cfg=json.loads(c.read_text()) if c.is_file() else {}
-    if a.apply and not a.approved:p.error("--apply requires --approved")
-    doc=apply(root,source,cfg,json.loads(a.approved.read_text())) if a.apply else plan(root,source,cfg)
+    if (a.apply or a.update) and not a.approved:
+        p.error("--apply and --update require --approved")
+    if a.update:
+        doc = update(root,source,cfg,a.update,json.loads(a.approved.read_text(encoding="utf-8")))
+    elif a.apply:
+        doc = apply(root,source,cfg,json.loads(a.approved.read_text(encoding="utf-8")))
+    else:
+        doc = plan(root,source,cfg)
     print(json.dumps(doc,ensure_ascii=False,indent=2))
 if __name__=="__main__":main()

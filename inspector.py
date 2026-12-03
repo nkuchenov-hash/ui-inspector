@@ -172,7 +172,12 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
                         diff=f"diff-{stem}.png"
                         approved=f"baseline-{stem}.png"
                         v=check(out/pic,Path(cfg["_visual_dir"]),scope,out/diff,cfg["name"],cfg.get("visual_channel_tolerance",16),cfg.get("visual_changed_limit",0.005), evidence_copy=out/approved)
-                        evidence = " | ".join(name for name in (pic, approved, diff) if (out/name).is_file())
+                        refs = [pic]
+                        if v["status"] in ("PASS", "FAIL"):
+                            refs.append(approved)
+                        if v["ratio"] is not None:
+                            refs.append(diff)
+                        evidence = " | ".join(refs)
                         rows.append(item("VIS-001",v["status"],v["reason"],evidence,scope))
                     rows+=design_checks(page,cfg,scope,pic)
                     rows+=accessibility_hints(page,scope,pic)

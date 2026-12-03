@@ -9,6 +9,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+from github_projects import git, repository_name
 from rule_registry import sources
 from skills_manager import digest_tree
 
@@ -68,13 +69,32 @@ def add_version(library, source_id, name, checkout):
     return manifest
 
 
+
+def fetch_version(library, source_id, name):
+    source = next((entry for entry in sources() if entry["id"] == source_id), None)
+    if not source or not source.get("installable"):
+        raise ValueError("Source has no approved package import")
+    repo = repository_name(source["url"])
+    revision = source["revision"]
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("Source requires a full commit pin")
+    with tempfile.TemporaryDirectory() as temp:
+        git("-C", temp, "init", "--bare")
+        git("-C", temp, "fetch", "--depth", "1", "--no-tags",
+            "https://github.com/" + repo + ".git", revision)
+        return add_version(library, source_id, name, Path(temp))
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=Path.home() / ".ui-inspector" / "skills")
     parser.add_argument("--platform", choices=("web", "expo", "native", "unknown"))
-    parser.add_argument("--import-package", nargs=3, metavar=("SOURCE", "PACKAGE", "CHECKOUT"))
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--import-package", nargs=3, metavar=("SOURCE", "PACKAGE", "CHECKOUT"))
+    operation.add_argument("--fetch-package", nargs=2, metavar=("SOURCE", "PACKAGE"))
     args = parser.parse_args()
-    if args.import_package:
+    if args.fetch_package:
+        result = fetch_version(args.home, *args.fetch_package)
+    elif args.import_package:
         source_id, name, checkout = args.import_package
         result = add_version(args.home, source_id, name, Path(checkout).resolve())
     else:

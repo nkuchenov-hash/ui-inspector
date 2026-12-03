@@ -73,6 +73,46 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual([row["status"] for row in matches], ["FAIL", "PASS"], matches)
             self.assertTrue((path / "screen-0-390-mobile-dark.png").is_file())
 
+    def test_ai_provider_http_contract_attaches_png_evidence(self):
+        from ai_review import review
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+        from PIL import Image
+
+        requests = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                answer = {"findings": [{"rule": "UX.HIERARCHY", "observation": "Two primary actions",
+                                        "suggestion": "Use a secondary action style"}]}
+                response = json.dumps({"choices": [{"message": {"content": json.dumps(answer)}}]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+
+        with tempfile.TemporaryDirectory() as temp, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            path = Path(temp)
+            image = "screen-0-390.png"
+            Image.new("RGB", (20, 20), "white").save(path / image)
+            (path / "report.json").write_text(json.dumps({"commit": "abc", "checks": [
+                result("WEB.HTTP", "PASS", "HTTP 200", image, "/ @ 390px"),
+            ]}))
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                doc = review(path, image, f"http://127.0.0.1:{server.server_port}/v1", "test-provider")
+            finally:
+                server.shutdown()
+                worker.join()
+            self.assertEqual(doc["checks"][0]["status"], "REVIEW")
+            self.assertEqual(doc["checks"][0]["evidence"], image)
+            payload = requests[0]["messages"][1]["content"][1]["image_url"]["url"]
+            self.assertTrue(payload.startswith("data:image/png;base64,"))
+
     def test_ai_endpoint_requires_explicit_remote_opt_in(self):
         with self.assertRaises(ValueError):
             endpoint_url("https://provider.example/v1", False)
