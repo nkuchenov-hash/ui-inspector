@@ -3,7 +3,7 @@ import argparse, datetime, hashlib, html, json, os, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSION="0.1.1"
+VERSION="0.2.0"
 DEFAULTS={"web":["mobile-native","break-ui","emil-design-eng","review-animations","animation-performance"],"expo":["animate-expo","break-ui"],"native":[],"unknown":[]}
 
 def item(id,status,message,evidence="",scope="repository",severity="required"):
@@ -60,16 +60,22 @@ return {scrollWidth:document.documentElement.scrollWidth,controls:controls.lengt
 def browser(base,cfg,out,fixture=None):
     if not base and fixture is None: return [item("WEB.RUN","NOT TESTED","No running URL provided.")]
     if fixture is None and (urlsplit(base).scheme not in ("http","https") or not urlsplit(base).hostname or urlsplit(base).username): raise ValueError("HTTP(S) URL without credentials required")
+    routes=cfg.get("routes",["/"]); widths=cfg.get("widths",[320,360,390,430,1280])
+    if not isinstance(routes,list) or not routes or not isinstance(widths,list) or not widths:
+        return [item("WEB.COVERAGE","NOT TESTED","Nonempty route and viewport inventories required.")]
+    if any(type(w) is not int or not 240<=w<=3840 for w in widths): raise ValueError("Invalid viewport width")
+    if len(set(widths))!=len(widths): raise ValueError("Duplicate viewport widths")
     from playwright.sync_api import sync_playwright
     rows=[]; out.mkdir(parents=True,exist_ok=True)
+    if not any(w<600 for w in widths): rows.append(item("WEB.MOBILE","NOT TESTED","No mobile viewport configured."))
     with sync_playwright() as pw:
         opts={"headless":True}
         if os.getenv("UI_INSPECTOR_CHROMIUM"): opts["executable_path"]=os.environ["UI_INSPECTOR_CHROMIUM"]
         try: b=pw.chromium.launch(**opts)
         except Exception as e: return [item("WEB.RUN","NOT TESTED",str(e))]
-        for ri,route in enumerate(cfg.get("routes",["/"])):
+        for ri,route in enumerate(routes):
             if not isinstance(route,str) or not route.startswith("/") or route.startswith("//") or "\\" in route: raise ValueError("Invalid route")
-            for width in cfg.get("widths",[320,360,390,430,1280]):
+            for width in widths:
                 mobile=width<600; scope=f"{route} @ {width}px"
                 ctx=b.new_context(viewport={"width":width,"height":844 if mobile else 900},is_mobile=mobile,has_touch=mobile,device_scale_factor=1)
                 page=ctx.new_page(); errors=[]; page.on("pageerror",lambda e: errors.append(str(e)))
