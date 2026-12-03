@@ -21,7 +21,7 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical devices, native adapters, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
@@ -204,3 +204,13 @@ Set `UI_INSPECTOR_REVIEW_ENDPOINT` (an HTTP(S) loopback IP endpoint ending in th
 The result is stored separately alongside the selected audit, with source commit and capture SHA-256. It is not a release approval. If the image or commit no longer matches, the result is not shown as valid. The panel only permits a loopback provider; the remote CLI retains its explicit opt-in requirement. A local model or trusted local endpoint must actually be running. Provider contract tests use a fixture, not a real model.
 
 For a trusted single-user Linux host, see [private SSH-tunnel deployment](deployment/README.md). No public deployment or isolated untrusted browser worker is provided.
+
+### Native Appium evidence
+
+Use an already running, authorized Appium test session with the native application open. Set the project profile to native or expo. The adapter sends only GET requests to an explicit loopback IP endpoint. It never creates or deletes a session, taps controls, or changes the application.
+
+```sh
+python inspector.py /path/to/project --out reports/native-001 --appium-endpoint http://127.0.0.1:4723 --appium-session EXISTING_SESSION_ID
+```
+
+Add `--include-native-hierarchy` only if you explicitly authorize saving the potentially sensitive native XML hierarchy. The report links to PNG and JSON evidence. A native snapshot does not verify physical versus simulated device identity, exact installed build, accessibility or interaction behavior. The full runtime gate remains INCOMPLETE. Supported commands are based on the [Appium WebDriver](https://appium.io/docs/en/latest/reference/api/webdriver/) and [Appium protocol](https://appium.io/docs/en/latest/reference/api/appium/) references; driver support must be verified on actual devices.
