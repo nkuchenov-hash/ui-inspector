@@ -1,4 +1,4 @@
-# UI Inspector v0.3.0
+# UI Inspector v0.4.0
 
 Independent, read-only repository and browser quality auditor. The current version includes a CLI, HTML and JSON reports, local project registry and a loopback-only browser control panel. It is not a hosted multi-user service.
 
@@ -75,3 +75,25 @@ python projects.py dashboard --open
 ```
 
 The panel does not clone remote repositories or run project build scripts. Start the project separately; GitHub reusable audit workflow remains a separate integration path.
+
+## Visual regression
+
+Review a real HTTP audit's screenshots manually before approving an immutable baseline directory:
+
+```sh
+python visual.py /path/to/report /path/to/project/ui-baselines/v1 --approve
+```
+
+Set `"visual_baseline": "ui-baselines/v1"` in the target project's configuration. Optional thresholds: `visual_channel_tolerance` (0–255, default 16) and `visual_changed_limit` (0–1, default 0.005). Use stable test data, identical viewport, browser, fonts and environment. Differences are not automatically accepted; choose a new baseline version only after approval. Keep sensitive screenshots out of public repositories.
+
+Reports link to the current screenshot and pixel-difference image. Missing baselines remain NOT TESTED. Pixel comparison is not semantic design review.
+
+## Design contract
+
+Add `design_checks` to the project configuration, e.g.:
+
+```json
+{"design_checks":[{"id":"DSG-PRIMARY-FONT","selector":".primary","property":"font-size","expected":"16px"}]}
+```
+
+Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. Current accessibility checks are preliminary heuristics, not a full WCAG audit.
