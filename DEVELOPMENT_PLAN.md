@@ -11,14 +11,14 @@ passed on this exact revision. Preserve reusable CLI, report paths, and approved
 | 3. Skills Manager | Pinned fetch/import and hash-approved install/update; usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
 | 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
 | 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
-| 6. Test engine | Chromium, axe, layout shift, baselines and extra emulation profiles | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
+| 6. Test engine | Chromium, axe, layout shift, baselines, extra profiles; local text and touch scenario implementation added (CI pending) | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
 | 7. AI reviewer | CLI adapter implemented; real provider and workflow validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
 | 8. GitHub | Live public snapshot verified; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
 | 9. UI | All ten local sections, report filters, capture comparison and element inspection | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
 | 10. Integration tests | Core unit and browser tests pass in CI; reusable workflow verification added | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
 | 11. Self-audit | 30 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |
 | 12. Real projects | 4 scoped public pilots completed; native, backends and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
-| 13. Deployment | Pending | 8–12 | Durable private runtime, authentication, browser worker isolation, restricted networking and private artifact storage |
+| 13. Deployment | Private SSH-tunnel launch guide and service example prepared; host deployment pending | 8–12 | Durable private runtime, authentication, browser worker isolation, restricted networking and private artifact storage |
 | 14. Acceptance | Pending | 1–13 | Live link, health check, deployed-commit evidence and results for each module and pilot |
 
 ## Baseline findings
@@ -42,3 +42,9 @@ See [pilot results](docs/pilot-results.md) for exact coverage and observed issue
 Preferences now record approved global or project-scoped decisions. Explicit local
 design contracts override matching preference checks. Publish-ready promotion,
 native device coverage and a verified private deployment remain acceptance items.
+
+## Follow-up after 5bf05c7
+
+The existing draft PR is preserved. Opt-in CLI scenarios exercise long/empty leaf text and an emulated touch scroll with JSON/PNG evidence. Frame callback samples remain REVIEW and do not certify animation smoothness. Scenarios are restricted to unauthenticated local environments, with network disabled before executing them. Native device testing, loading/error state injection, comparator and gesture expansion, actual model validation and evidence of agent skill use are still pending.
+
+Private single-user launch preparation: [deployment guide](deployment/README.md), systemd user unit and liveness probe. A host and isolated worker have not been provisioned; no public service or live deployment is claimed.
