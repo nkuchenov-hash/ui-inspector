@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from projects import load,add,audit,dashboard,valid_id,connect_github
+from scenarios import authorized as scenarios_authorized
 from panel_views import shell, rules_view, skills_view
 from audit_views import recorded_runs, audits_view, violations_view, design_view, lab_view
 
@@ -33,7 +34,10 @@ def create_server(home,port=8765):
                 registered = load(home)
                 for id,p in sorted(registered.items()):
                     state=snapshot.get(id,{"status":"Idle"})
-                    rows.append(f'<section><h2>{esc(id)}</h2><p>{esc(p["platform"])} · {esc(state["status"])}</p><form method="post" action="/audit"><input type="hidden" name="csrf" value="{token}"><input type="hidden" name="id" value="{esc(id)}"><button>Run audit</button></form></section>')
+                    local = scenarios_authorized(p.get("url"),None,True)
+                    extra = (f'<button name="scenarios" value="1">Run local scenarios</button>'
+                             '<p>Use scenarios only on a disposable local test environment. Network is blocked during interactions.</p>') if local else ""
+                    rows.append(f'<section><h2>{esc(id)}</h2><p>{esc(p["platform"])} · {esc(state["status"])}</p><form method="post" action="/audit"><input type="hidden" name="csrf" value="{token}"><input type="hidden" name="id" value="{esc(id)}"><button>Run audit</button> {extra}</form></section>')
                 for id, state in snapshot.items():
                     if id not in registered:
                         rows.append(f'<p role="status">{esc(id)} · {esc(state["status"])}</p>')
@@ -109,11 +113,14 @@ def create_server(home,port=8765):
                     threading.Thread(target=connect, daemon=True).start()
                 elif self.path=="/audit":
                     with lock:
-                        if id not in load(home):raise ValueError("Unknown project")
+                        registered=load(home)
+                        if id not in registered:raise ValueError("Unknown project")
+                        scenarios=get("scenarios")=="1"
+                        if scenarios and not scenarios_authorized(registered[id].get("url"),None,True):raise ValueError("Local test environment required")
                         if any(j["status"]=="Running" for j in jobs.values()):raise ValueError("An audit is already running")
                         jobs[id]={"status":"Running"}
                     def work():
-                        try:d,_=audit(home,id);status=d["verdict"]
+                        try:d,_=audit(home,id,allow_scenarios=scenarios);status=d["verdict"]
                         except Exception as e:status="ERROR: "+str(e)
                         with lock:jobs[id]={"status":status}
                     threading.Thread(target=work,daemon=True).start()
