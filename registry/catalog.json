@@ -650,6 +650,87 @@
       "applicability": [
         "web"
       ]
+    },
+    {
+      "id": "NATIVE.CAPTURE",
+      "description": "Read screenshot from native Appium context",
+      "source": "appium",
+      "category": "technical",
+      "severity": "required",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Native context confirmed and PNG validated",
+      "evidence": "PNG and context metadata",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.WINDOW",
+      "description": "Collect native window geometry",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Finite nonzero dimensions reported by driver",
+      "evidence": "Window rectangle JSON",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.HIERARCHY",
+      "description": "Read opted-in native UI hierarchy",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Parseable XML from native context",
+      "evidence": "Private XML hierarchy JSON",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.DEVICE",
+      "description": "Verify physical device and build identity",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Independent device and installed build evidence",
+      "evidence": "Device and build provenance",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "native",
+        "expo"
+      ]
     }
   ]
 }
