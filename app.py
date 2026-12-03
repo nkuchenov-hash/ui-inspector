@@ -1,0 +1,83 @@
+"""Loopback-only control panel for trusted local project checkouts."""
+import argparse, html, json, secrets, threading, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from projects import load,add,audit,dashboard,valid_id
+
+def create_server(home,port=8765):
+    home=home.resolve(); home.mkdir(parents=True,exist_ok=True)
+    token=secrets.token_urlsafe(32); jobs={}; lock=threading.Lock()
+    esc=lambda s:html.escape(str(s),quote=True)
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def respond(self,body,status=200,kind="text/html; charset=utf-8"):
+            if isinstance(body,str):body=body.encode()
+            self.send_response(status);self.send_header("Content-Type",kind);self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","no-referrer");self.send_header("X-Frame-Options","DENY");self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+        def allowed_host(self):
+            return self.headers.get("Host")==f"127.0.0.1:{self.server.server_port}"
+        def redirect(self,path):
+            self.send_response(303);self.send_header("Location",path);self.send_header("Cache-Control","no-store");self.end_headers()
+        def do_GET(self):
+            if not self.allowed_host():return self.respond("Invalid host",403)
+            u=urlsplit(self.path);q=parse_qs(u.query)
+            if u.path=="/start" and secrets.compare_digest(q.get("token",[""])[0],token):
+                self.send_response(303);self.send_header("Set-Cookie",f"inspector={token}; HttpOnly; SameSite=Strict; Path=/");self.send_header("Referrer-Policy","no-referrer");self.send_header("Location","/");self.end_headers();return
+            if not self.auth():return self.respond("Open the one-time launch link from the terminal.",403)
+            if u.path=="/":
+                with lock: snapshot=dict(jobs)
+                rows=[]
+                for id,p in sorted(load(home).items()):
+                    state=snapshot.get(id,{"status":"Idle"})
+                    rows.append(f'<section><h2>{esc(id)}</h2><p>{esc(p["platform"])} · {esc(state["status"])}</p><form method="post" action="/audit"><input type="hidden" name="csrf" value="{token}"><input type="hidden" name="id" value="{esc(id)}"><button>Run audit</button></form></section>')
+                body='''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Inspector</title><style>:root{color-scheme:light dark}body{font:15px/1.5 system-ui;max-width:900px;margin:32px auto;padding:0 20px}section{border-bottom:1px solid #8886;padding:16px 0}h1{font-size:30px}h2{font-size:20px}label{display:block;margin:10px 0}input:not([type=hidden]){display:block;padding:10px;width:95%;max-width:600px;font:inherit}button{padding:10px 16px;font:inherit}a{color:inherit}</style><h1>UI Inspector</h1><p>Local projects · audits · evidence</p><p><a href="/history">Audit history</a> · <a href="/">Refresh</a></p>'''+("".join(rows) or "<p>No projects registered.</p>")+f'''<section><h2>Connect local repository</h2><form action="/add" method="post"><input type="hidden" name="csrf" value="{token}"><label>Project ID<input name="id" required pattern="[a-z0-9][a-z0-9_-]{{0,63}}"></label><label>Local checkout path<input name="path" required></label><label>Authorized staging URL (optional)<input name="url" type="url"></label><button>Add project</button></form></section>'''
+                return self.respond(body)
+            if u.path=="/history":
+                return self.respond(dashboard(home).read_text(encoding="utf-8"))
+            if u.path.startswith("/reports/"):
+                try:
+                    rel=u.path.lstrip("/")
+                    target=(home/rel).resolve()
+                    if not target.is_relative_to(home/"reports") or target.suffix not in (".html",".json",".png") or not target.is_file():raise ValueError()
+                    kind={".html":"text/html; charset=utf-8",".json":"application/json",".png":"image/png"}[target.suffix]
+                    return self.respond(target.read_bytes(),kind=kind)
+                except (OSError,ValueError):return self.respond("Not found",404)
+            return self.respond("Not found",404)
+        def auth(self):
+            return any(secrets.compare_digest(v.strip(),"inspector="+token) for v in self.headers.get("Cookie","").split(";"))
+        def do_POST(self):
+            if not self.allowed_host() or not self.auth() or self.headers.get("Origin")!=f"http://127.0.0.1:{self.server.server_port}":return self.respond("Forbidden",403)
+            if not self.headers.get("Content-Type","").startswith("application/x-www-form-urlencoded"):return self.respond("Invalid form",400)
+            try:
+                n=int(self.headers.get("Content-Length","0"))
+                if not 0<n<=16384:raise ValueError("Invalid request length")
+                fields=parse_qs(self.rfile.read(n).decode(),keep_blank_values=True);get=lambda k:fields.get(k,[""])[0]
+                if not secrets.compare_digest(get("csrf"),token):return self.respond("Forbidden",403)
+                id=valid_id(get("id"))
+                if self.path=="/add":
+                    with lock:add(home,id,Path(get("path")),get("url") or None)
+                elif self.path=="/audit":
+                    with lock:
+                        if id not in load(home):raise ValueError("Unknown project")
+                        if any(j["status"]=="Running" for j in jobs.values()):raise ValueError("An audit is already running")
+                        jobs[id]={"status":"Running"}
+                    def work():
+                        try:d,_=audit(home,id);status=d["verdict"]
+                        except Exception as e:status="ERROR: "+str(e)
+                        with lock:jobs[id]={"status":status}
+                    threading.Thread(target=work,daemon=True).start()
+                else:return self.respond("Not found",404)
+                return self.redirect("/")
+            except (ValueError,OSError,KeyError) as e:return self.respond(esc(e),400)
+    srv=ThreadingHTTPServer(("127.0.0.1",port),Handler)
+    return srv,token
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--home",type=Path,default=Path.home()/".ui-inspector");p.add_argument("--port",type=int,default=8765);p.add_argument("--no-open",action="store_true");a=p.parse_args()
+    srv,token=create_server(a.home,a.port);url=f"http://127.0.0.1:{srv.server_port}/start?token={token}"
+    print(url,flush=True)
+    if not a.no_open:webbrowser.open(url)
+    try:srv.serve_forever()
+    except KeyboardInterrupt:pass
+    finally:srv.server_close()
+if __name__=="__main__":main()
