@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from audit_results import STATUSES
 from panel_views import shell, table
+from review_storage import read_review
 
 RUN = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{8}")
 CAPTURE = re.compile(r"screen-(\d+-\d+(?:-[a-z-]+)?)\.png")
@@ -90,7 +91,7 @@ def design_view(runs):
     return shell("Design systems", "".join(sections) or "<p>Run a project audit to review its design contract.</p>")
 
 
-def lab_view(home, runs, query):
+def lab_view(home, runs, query, *, reviewer=None, csrf=None, review_states=None):
     for project, run, doc in runs:
         if project == query_value(query, "project") and run == query_value(query, "run"):
             selected = (project, run, doc)
@@ -184,4 +185,26 @@ def lab_view(home, runs, query):
                 else:
                     body += f'<p><a href="{prefix}{ref}">Scenario measurement JSON</a></p>'
         body += "</section>"
+    body += '<section><h2>AI design review</h2><p>Expert observations do not change the automatic release gate.</p>'
+    state = (review_states or {}).get((project,run,image))
+    if state:
+        body += f'<p role="status">{escape(state)}</p>'
+    doc = read_review(directory,image)
+    if doc:
+        body += f'<p>{escape(doc["model"])} · {escape(doc["timestamp"])} · {escape(doc["status"])}</p>'
+        for row in doc["checks"]:
+            body += f'<p><strong>{escape(row["id"])}</strong> · {escape(row["message"])}</p>'
+            if row.get("suggestion"):body += f'<p>{escape(row["suggestion"])}</p>'
+        if not doc["checks"]:body += '<p>No observations returned; this is not a pass.</p>'
+    if reviewer and csrf:
+        body += (f'<p>Selected screenshot will be sent to the configured local provider: {escape(reviewer["model"])}. Review the capture for sensitive information first.</p>'
+                 f'<form method="post" action="/review"><input type="hidden" name="csrf" value="{escape(csrf,quote=True)}">'
+                 f'<input type="hidden" name="id" value="{escape(project,quote=True)}">'
+                 f'<input type="hidden" name="run" value="{escape(run,quote=True)}">'
+                 f'<input type="hidden" name="capture" value="{escape(image,quote=True)}">'
+                 '<label>Approved design context (optional)<textarea name="context" maxlength="2000" rows="3"></textarea></label>'
+                 '<button>Run local AI review</button></form>')
+    else:
+        body += '<p>No local vision provider configured. Configure the endpoint and model at startup.</p>'
+    body += '</section>'
     return shell("Lab", body)
