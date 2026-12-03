@@ -182,3 +182,17 @@ filters saved check results by status. Releases shows the latest recorded gate
 decision per project. Lab lets you select a saved screenshot, inspect visible controls
 and computed styles, and view the approved baseline and pixel differences when
 configured. All these pages use the same local authenticated session.
+
+## Local interaction scenarios (opt-in)
+
+Use a disposable unauthenticated local test app (not production data). The audit CLI requires `--scenarios`; a repository configuration alone cannot enable execution. Public and remote URLs are rejected for scenarios. During the scenario phase browser requests are blocked and the context is offline. This is not a security sandbox for hostile code.
+
+```json
+{"routes":["/"],"widths":[390],"scenarios":[{"id":"long-title","kind":"long-text","route":"/","selector":"#title","text":"An intentionally long title"},{"id":"empty-title","kind":"empty-text","route":"/","selector":"#title"},{"id":"scroll-list","kind":"touch-scroll","route":"/","selector":"#list","axis":"y","minimum_scroll":30}]}
+```
+
+```sh
+python inspector.py /path/to/project --url http://127.0.0.1:3000 --out reports/scenarios --scenarios
+```
+
+Text scenarios require a single visible text-only leaf and measure additional horizontal overflow, not full UX correctness. Swipe checks use Chromium touch emulation and measure scroll delta. Frame callback intervals are advisory lab evidence only; motion remains REVIEW rather than automatic approval. No native device certification or arbitrary script execution. Scenarios produce JSON and PNG evidence. UI launch and richer loading/error scenarios remain pending.
