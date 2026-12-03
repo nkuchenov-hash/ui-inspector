@@ -8,6 +8,7 @@ from elements import capture_controls
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
+from scenarios import authorized, validate as validate_scenarios, run_scenarios, RULES as SCENARIO_RULES
 
 VERSION="0.5.0-dev"
 EMULATION = {
@@ -95,7 +96,7 @@ def accessibility_hints(page,scope,pic):
             item("A11Y.ALT","REVIEW" if data["missingAlt"] else "PASS","Rendered images missing alt attribute: "+str(data["missingAlt"]),pic,scope,"advisory"),
             item("A11Y.FULL","NOT TESTED","Keyboard, assistive technology and manual accessibility checks pending",scope=scope,severity="advisory")]
 
-def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
+def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,allow_scenarios=False):
     if not base and fixture is None: return [item("WEB.RUN","NOT TESTED","No running URL provided.")]
     if fixture is None and (urlsplit(base).scheme not in ("http","https") or not urlsplit(base).hostname or urlsplit(base).username): raise ValueError("HTTP(S) URL without credentials required")
     routes=cfg.get("routes",["/"]); widths=cfg.get("widths",[320,360,390,430,1280])
@@ -114,6 +115,11 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
     if any(not isinstance(route,str) or not route.startswith("/") or route.startswith("//") or "\\" in route for route in routes):
         raise ValueError("Invalid route")
     if len(set(routes))!=len(routes): raise ValueError("Duplicate routes")
+    enabled = authorized(base, fixture, allow_scenarios) and not auth_cookie
+    if allow_scenarios and not enabled: raise ValueError("Scenarios require an unauthenticated local test environment")
+    scenarios = validate_scenarios(cfg.get("scenarios", [])) if enabled else []
+    if any(s["route"] not in routes for s in scenarios): raise ValueError("Scenario route missing from route inventory")
+    if enabled and fixture is None: read_only_network=True
     from playwright.sync_api import sync_playwright
     rows=[]; out.mkdir(parents=True,exist_ok=True)
     if not any(spec["mobile"] for _, spec in matrix): rows.append(item("WEB.MOBILE","NOT TESTED","No mobile viewport configured."))
@@ -190,12 +196,15 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
                         rows.append(item("WEB.VIEWPORT","PASS" if "width=device-width" in d["viewport"].replace(" ","").lower() else "FAIL","Viewport declaration",pic,scope))
                         rows.append(item("MOB-001","NOT TESTED" if not d["controls"] else "REVIEW" if d["small"] else "PASS",f"Controls below 44x44 CSS px: {len(d['small'])}",pic+" | "+json.dumps(d["small"],ensure_ascii=False),scope,"advisory"))
                         rows.append(item("WEB.INPUTS","REVIEW" if d["inputs"] else "PASS",f"Visible inputs below 16px: {len(d['inputs'])}",pic+" | "+json.dumps(d["inputs"],ensure_ascii=False),scope,"advisory"))
+                    if scenarios:
+                        ctx.set_offline(True)
+                        rows.extend(run_scenarios(page,scenarios,route,scope,out,stem,mobile))
                 except Exception as e: rows.append(item("WEB.SCREEN","NOT TESTED",str(e),scope=scope))
                 finally: ctx.close()
         b.close()
     if not cfg.get("_visual_dir"): rows.append(item("VIS-001","NOT TESTED","No approved visual baseline configured.",severity="advisory"))
-    for id,msg in [("WEB.DEVICE","Physical device not tested."),("WEB.GESTURES","Explicit interaction scenarios needed."),("WEB.MOTION","Motion quality not implemented.")]:
-        rows.append(item(id,"NOT TESTED",msg,severity="advisory"))
+    for id,msg in [("WEB.DEVICE","Physical device not tested."),("WEB.GESTURES","Opt-in local touch scenarios needed."),("WEB.MOTION","Opt-in lab frame sampling needed."),("UX.STRESS","Opt-in local text scenarios needed.")]:
+        if not any(r["id"]==id for r in rows): rows.append(item(id,"NOT TESTED",msg,severity="advisory"))
     return rows
 
 def report(out,doc):
@@ -208,9 +217,9 @@ def report(out,doc):
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
-                         "axe": "Accessibility results", "layout": "Layout shifts"}[ref.split("-")[0]]
+                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
             else:
                 evidence.append(esc(ref))
@@ -245,13 +254,13 @@ def report(out,doc):
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
         + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
-def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False):
+def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False):
     cfg={**cfg,"name":cfg.get("name",root.name)}
     cfg.pop("_visual_dir",None)
     if cfg.get("visual_baseline"): cfg["_visual_dir"]=str(inside(root,cfg["visual_baseline"]))
     platform,rows=repository(root,cfg)
     if platform=="web":
-        try: rows+=browser(base,cfg,out,auth_cookie=auth_cookie,read_only_network=read_only_network)
+        try: rows+=browser(base,cfg,out,auth_cookie=auth_cookie,read_only_network=read_only_network,allow_scenarios=allow_scenarios)
         except ImportError: rows.append(item("WEB.RUN","NOT TESTED","Install Playwright."))
     else: rows.append(item("RUNTIME","NOT TESTED","Runtime adapter unavailable."))
     try: commit=subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True,stderr=subprocess.DEVNULL).strip()
@@ -271,10 +280,10 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False):
     report(out,doc);return doc
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");a=p.parse_args()
     root=a.repository.resolve()
     if not root.is_dir(): p.error("Repository not found")
     c=a.config or root/"ui-inspector.json";cfg=json.loads(c.read_text(encoding="utf-8")) if c.is_file() else {}
-    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only);print(doc["verdict"]);print(a.out/"index.html")
+    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios);print(doc["verdict"]);print(a.out/"index.html")
     return int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE"))
 if __name__=="__main__": sys.exit(main())
