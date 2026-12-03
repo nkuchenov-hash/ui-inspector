@@ -4,6 +4,7 @@ import datetime
 import io
 import ipaddress
 import json
+import math
 import re
 from urllib.parse import urlsplit
 from urllib.request import build_opener, ProxyHandler, Request, HTTPRedirectHandler
@@ -60,12 +61,13 @@ def snapshot(endpoint,session,out,include_hierarchy=False):
         try:
             caps=get(base+"/appium/capabilities")
             caps=caps.get("capabilities",{}) if isinstance(caps,dict) else {}
+            if not isinstance(caps,dict):caps={}
             metadata["reported_capabilities"]={k:caps[k] for k in ("platformName","platformVersion","appium:platformVersion","automationName","appium:automationName") if isinstance(caps.get(k),str)}
         except (HTTPError,URLError,TimeoutError,ValueError,TypeError):
             metadata["reported_capabilities"]={}
         try:
             rect=get(base+"/window/rect")
-            if not isinstance(rect,dict) or any(type(rect.get(k)) not in (int,float) for k in ("x","y","width","height")) or not 0<rect["width"]<=20000 or not 0<rect["height"]<=20000:
+            if not isinstance(rect,dict) or any(type(rect.get(k)) not in (int,float) or not math.isfinite(rect[k]) for k in ("x","y","width","height")) or not 0<rect["width"]<=20000 or not 0<rect["height"]<=20000:
                 raise ValueError("Invalid window geometry")
             metadata["window_rect"]={k:rect[k] for k in ("x","y","width","height")}
             rows.append(result("NATIVE.WINDOW","PASS","Driver reported window geometry.","native-metadata.json",scope,"advisory"))
@@ -91,7 +93,7 @@ def snapshot(endpoint,session,out,include_hierarchy=False):
             except (HTTPError,URLError,TimeoutError,ValueError,TypeError,ElementTree.ParseError):
                 rows.append(result("NATIVE.HIERARCHY","NOT TESTED","Hierarchy unavailable or invalid.",scope=scope,severity="advisory"))
         else:rows.append(result("NATIVE.HIERARCHY","NOT TESTED","Hierarchy capture was not explicitly requested.",scope=scope,severity="advisory"))
-    except (HTTPError,URLError,TimeoutError,ValueError,TypeError,OSError) as exc:
+    except (HTTPError,URLError,TimeoutError,ValueError,TypeError,OSError,Image.DecompressionBombError) as exc:
         rows.append(result("NATIVE.CAPTURE","NOT TESTED",f"Native capture unavailable ({type(exc).__name__}).",scope=scope))
     record()
     rows.append(result("NATIVE.DEVICE","NOT TESTED","Physical device vs simulator and exact app build are not independently verified.",scope=scope,severity="advisory"))
