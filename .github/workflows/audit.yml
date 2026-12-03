@@ -7,6 +7,10 @@ on:
         type: string
         required: false
         default: ''
+      engine-ref:
+        description: Immutable UI Inspector engine commit SHA
+        type: string
+        default: 801d1fd9b9714030fc85e05bcd57220eff10f89c
       enforce:
         description: Fail on required failures or untested required checks
         type: boolean
@@ -22,15 +26,29 @@ jobs:
         with:
           path: project
           persist-credentials: false
+      - name: Validate engine revision
+        env:
+          ENGINE_REF: ${{ inputs.engine-ref }}
+        run: |
+          if [[ ! "$ENGINE_REF" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "engine-ref must be a full Git commit SHA" >&2
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           repository: nkuchenov-hash/ui-inspector
-          ref: 801d1fd9b9714030fc85e05bcd57220eff10f89c
+          ref: ${{ inputs.engine-ref }}
           path: inspector
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: ${{ hashFiles('inspector/package-lock.json') != '' }}
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --prefix inspector
+        if: ${{ hashFiles('inspector/package-lock.json') != '' }}
       - run: python -m pip install -r inspector/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - name: Audit
@@ -41,6 +59,7 @@ jobs:
           args=(project --out audit-report)
           if [[ -n "$STAGING_URL" ]]; then args+=(--url "$STAGING_URL"); fi
           if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi
+          if [[ -f inspector/browser_metrics.py ]]; then args+=(--same-origin-read-only); fi
           python inspector/inspector.py "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()

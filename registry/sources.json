@@ -1,62 +1,98 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sources": [
     {
       "id": "emil",
       "url": "https://github.com/emilkowalski/skills",
-      "catalog": "https://aiforui.dev/skills",
-      "status": "candidate",
-      "skills": [
-        "mobile-native",
-        "gestures",
-        "fix-layout-shift",
-        "break-ui",
-        "animation-performance",
-        "review-animations",
-        "emil-design-eng",
-        "apple-design",
-        "animate-expo",
-        "learn-taste"
-      ]
+      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "profiles": {
+        "web": [
+          "mobile-native",
+          "break-ui",
+          "fix-layout-shift",
+          "review-animations",
+          "emil-design-eng",
+          "animation-performance"
+        ],
+        "expo": [
+          "animate-expo",
+          "break-ui"
+        ]
+      },
+      "skill_path": "skills",
+      "status": "reviewed-reference",
+      "installable": true
     },
     {
       "id": "impeccable",
       "url": "https://github.com/pbakaus/impeccable",
-      "status": "candidate",
-      "integration": "detector CLI and expert review"
-    },
-    {
-      "id": "ui-skills",
-      "url": "https://github.com/ibelick/ui-skills",
-      "status": "candidate",
-      "skills": [
-        "baseline-ui",
-        "fixing-accessibility",
-        "fixing-motion-performance",
-        "improve-ui",
-        "create-design-md"
-      ]
+      "revision": "6b1eed9ab0ee4ae3b7257ed11024c70f91d5c607",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "profiles": {
+        "web": [
+          "impeccable"
+        ]
+      },
+      "skill_path": ".agents/skills",
+      "status": "reviewed-reference",
+      "installable": false
     },
     {
       "id": "ui-ux-pro-max",
       "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "status": "candidate"
+      "revision": "eceaaca451febd5d6928f7edde90809ad20d7831",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "profiles": {
+        "web": [
+          "ui-ux-pro-max"
+        ]
+      },
+      "skill_path": ".claude/skills",
+      "status": "reviewed-reference",
+      "installable": false
     },
     {
-      "id": "superpowers",
-      "url": "https://github.com/obra/superpowers",
-      "status": "candidate"
+      "id": "better-design",
+      "url": "https://github.com/Moddingflow/better-design",
+      "revision": "c373ad7fa122b8c0d63b1be756443cc93a56e71d",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "profiles": {
+        "web": [
+          "better-design"
+        ]
+      },
+      "skill_path": "skills",
+      "status": "reviewed-reference",
+      "installable": true
     },
     {
       "id": "cue-design",
       "url": "https://vibe-cat.ru/materials/cue-design/",
-      "status": "unverified",
-      "note": "Exact page unavailable; do not activate or infer capabilities."
+      "status": "reference-only",
+      "installable": false
+    },
+    {
+      "id": "wcag",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "status": "standard",
+      "installable": false
+    },
+    {
+      "id": "web-vitals",
+      "url": "https://web.dev/articles/cls",
+      "status": "measurement definition",
+      "installable": false
+    },
+    {
+      "id": "project",
+      "url": "DESIGN.md",
+      "status": "project-owned",
+      "installable": false
     }
-  ],
-  "policy": {
-    "activation": "Review license, source, pinned commit, dependencies and instructions before activation. Never execute arbitrary skill instructions or installation commands from scanned repositories.",
-    "precedence": "Project design rules override aesthetic defaults; accessibility and safety exceptions must be explicit.",
-    "evidence": "Separate deterministic, AI advisory, manual and not-tested results."
-  }
+  ]
 }

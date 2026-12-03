@@ -99,3 +99,58 @@ Add `design_checks` to the project configuration, e.g.:
 Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. Current accessibility checks are preliminary heuristics, not a full WCAG audit.
 
 CI also produces a synthetic UI audit report as an Actions artifact. Its deliberately defective demo is not a real project audit.
+
+
+## Development branch
+
+See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for acceptance and gaps,
+[DESIGN.md](DESIGN.md) for the panel contract,
+[knowledge sources](docs/knowledge-sources.md) for provenance, and
+[pilot results](docs/pilot-results.md) for the sampled applications.
+
+Install the accessibility engine before running browser audits:
+
+```sh
+npm ci --ignore-scripts
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+python self_audit.py reports/self
+python app.py
+```
+
+The program prints the authenticated loopback launch link. Choose Projects to
+register a GitHub repository and optional branch or local checkout. Private
+GitHub checkouts use the operator’s existing Git credential helper.
+The CLI alternative is:
+
+```sh
+python projects.py connect-github example owner/repo --branch main --url https://staging.example
+python projects.py audit example
+```
+
+An audit report records source commit, gate blockers and scoped evidence. To require
+additional checks, set `"release_gate": {"required_rules": ["VIS-001", "WEB.CLS"]}`.
+Absent required results block the gate. Browser audits include pinned axe-core.
+Chromium emulation and automated accessibility results have separate manual coverage
+entries. The `--same-origin-read-only` CLI option restricts the browser to the given
+origin and read methods. Infrastructure-level isolation is required for a hosted worker.
+
+Browse the Skills catalog or import reviewed packages from pinned commits in a local
+upstream checkout. The command keeps license and digest metadata with the version:
+
+```sh
+python skill_catalog.py --platform web
+python skill_catalog.py --import-package emil break-ui /path/to/emil/skills
+```
+
+Run the manual AI review adapter against a successful capture and an
+OpenAI-compatible vision inference endpoint:
+
+```sh
+python ai_review.py reports/run-001 screen-0-390.png --endpoint http://127.0.0.1:8000/v1 --model vision-model
+```
+
+Use `--context` to include a reviewed extract of a project design contract or
+source code. Remote providers require explicit `--allow-remote`; set the key via
+`UI_INSPECTOR_REVIEW_KEY`. AI observations are advisory and do not change gate decisions.

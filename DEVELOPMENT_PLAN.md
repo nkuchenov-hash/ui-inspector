@@ -1,0 +1,39 @@
+# UI Inspector development plan
+
+Baseline: `main` at `91878366fb3d81f3b92498bc20ace2521e78b301`. No other remote
+heads or tags were present at initial audit. CI [47213054588](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47213054588)
+passed on this exact revision. Preserve reusable CLI, report paths, and approved baselines.
+
+| Stage | Status | Depends on | Acceptance |
+|---|---|---|---|
+| 1. Repository audit | Complete | GitHub read access | Inventory refs, review code and CI, reproduce 12 baseline tests |
+| 2. Core | Verified in local tests | 1 | Missing evidence and untested required checks block release, existing report consumers work |
+| 3. Skills Manager | Pinned local import verified; upgrades and usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
+| 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
+| 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
+| 6. Test engine | Chromium, axe, laboratory layout shift and baselines verified | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
+| 7. AI reviewer | CLI adapter implemented; real provider and workflow validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
+| 8. GitHub | Public snapshot implemented; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
+| 9. UI | Local responsive project, skill, rule, history and report views | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
+| 10. Integration tests | 17 local tests passed; end-to-end remote checks pending | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
+| 11. Self-audit | 12 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |
+| 12. Real projects | 4 scoped public pilots completed; native, backends and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
+| 13. Deployment | Pending | 8–12 | Durable private runtime, authentication, browser worker isolation, restricted networking and private artifact storage |
+| 14. Acceptance | Pending | 1–13 | Live link, health check, deployed-commit evidence and results for each module and pilot |
+
+## Baseline findings
+
+The existing implementation is a Python local CLI and loopback-only single-user
+panel. It includes local history, Chromium screenshot evidence, CSS assertions,
+basic accessibility heuristics, approved pixel baselines and an initial digest-based
+skill installer. GitHub CI audits a supplied runtime URL without building the target.
+Git checkout SHA identifies source only and does not attest to the runtime revision.
+There is no production deployment configured in the baseline.
+
+## Current verification
+
+The suite includes a real Chromium accessibility failure with an axe target,
+a fail-closed gate, real HTTP capture, screenshot approval and pixel regression.
+The authenticated panel was audited at three viewports across four routes. In this
+sample 148 checks passed, 10 were advisory review and 17 were untested.
+See [pilot results](docs/pilot-results.md) for exact coverage and observed issues.
