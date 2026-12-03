@@ -219,9 +219,9 @@ def report(out,doc):
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
-                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence"}[ref.split("-")[0]]
+                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
             else:
                 evidence.append(esc(ref))
@@ -256,12 +256,16 @@ def report(out,doc):
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
         + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
-def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False):
+def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None):
     cfg={**cfg,"name":cfg.get("name",root.name)}
     cfg.pop("_visual_dir",None)
     if cfg.get("visual_baseline"): cfg["_visual_dir"]=str(inside(root,cfg["visual_baseline"]))
     platform,rows=repository(root,cfg)
-    if platform=="web":
+    if native_session:
+        if platform not in ("expo","native") or base: raise ValueError("Appium capture requires a native/expo profile and no web URL")
+        from native_audit import snapshot
+        rows+=snapshot(native_session["endpoint"],native_session["session"],out,native_session.get("include_hierarchy",False))
+    elif platform=="web":
         try: rows+=browser(base,cfg,out,auth_cookie=auth_cookie,read_only_network=read_only_network,allow_scenarios=allow_scenarios)
         except ImportError: rows.append(item("WEB.RUN","NOT TESTED","Install Playwright."))
     else: rows.append(item("RUNTIME","NOT TESTED","Runtime adapter unavailable."))
@@ -282,10 +286,12 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scena
     report(out,doc);return doc
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");p.add_argument("--appium-endpoint");p.add_argument("--appium-session");p.add_argument("--include-native-hierarchy",action="store_true");a=p.parse_args()
     root=a.repository.resolve()
     if not root.is_dir(): p.error("Repository not found")
     c=a.config or root/"ui-inspector.json";cfg=json.loads(c.read_text(encoding="utf-8")) if c.is_file() else {}
-    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios);print(doc["verdict"]);print(a.out/"index.html")
+    if bool(a.appium_endpoint)!=bool(a.appium_session) or (a.include_native_hierarchy and not a.appium_session): p.error("Supply both Appium endpoint and existing session ID")
+    native={"endpoint":a.appium_endpoint,"session":a.appium_session,"include_hierarchy":a.include_native_hierarchy} if a.appium_session else None
+    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios,native_session=native);print(doc["verdict"]);print(a.out/"index.html")
     return int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE"))
 if __name__=="__main__": sys.exit(main())
