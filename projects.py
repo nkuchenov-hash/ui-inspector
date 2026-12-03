@@ -4,6 +4,7 @@ from pathlib import Path
 from inspector import run, detect, inside
 from github_projects import repository_name, snapshot
 from preferences import for_audit
+from scenarios import authorized as scenarios_authorized
 
 def load(home):
     p=home/"projects.json"
@@ -37,8 +38,10 @@ def connect_github(home, id, repository, branch=None, url=None):
     return add(home, id, checkout, url, {"repository": repository, "branch": branch})
 
 
-def audit(home,id):
+def audit(home,id,*,allow_scenarios=False):
     valid_id(id); p=load(home)[id]; root=Path(p["path"]).resolve()
+    if allow_scenarios and not scenarios_authorized(p.get("url"),None,True):
+        raise ValueError("Scenarios require an unauthenticated local test environment")
     if not root.is_dir(): raise ValueError("Project checkout no longer exists")
     if p.get("github"):
         connection = p["github"]
@@ -48,7 +51,7 @@ def audit(home,id):
     cfg = {**cfg, "name": id, "design_checks": [*contract, *for_audit(home, id, contract)]}
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+secrets.token_hex(4)
     out=home/"reports"/id/stamp
-    doc=run(root,cfg,p["url"],out)
+    doc=run(root,cfg,p["url"],out,allow_scenarios=allow_scenarios)
     return doc,out
 
 def dashboard(home):
@@ -75,7 +78,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument("--home",type=Path,default=Path.home()/".ui-inspector");sub=p.add_subparsers(dest="cmd",required=True)
     a=sub.add_parser("add");a.add_argument("id");a.add_argument("path",type=Path);a.add_argument("--url")
     a=sub.add_parser("connect-github");a.add_argument("id");a.add_argument("repository");a.add_argument("--branch");a.add_argument("--url")
-    a=sub.add_parser("audit");a.add_argument("id");a.add_argument("--gate",action="store_true")
+    a=sub.add_parser("audit");a.add_argument("id");a.add_argument("--gate",action="store_true");a.add_argument("--scenarios",action="store_true")
     sub.add_parser("list")
     a=sub.add_parser("dashboard");a.add_argument("--open",action="store_true")
     a=p.parse_args();home=a.home.resolve()
@@ -83,7 +86,7 @@ def main():
     elif a.cmd=="connect-github": print(json.dumps(connect_github(home,a.id,a.repository,a.branch,a.url)))
     elif a.cmd=="list": print(json.dumps(load(home),ensure_ascii=False,indent=2))
     elif a.cmd=="audit":
-        doc,out=audit(home,a.id);dashboard(home);print(doc["verdict"]);print(out/"index.html")
+        doc,out=audit(home,a.id,allow_scenarios=a.scenarios);dashboard(home);print(doc["verdict"]);print(out/"index.html")
         return int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE"))
     else:
         f=dashboard(home);print(f)
