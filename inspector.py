@@ -3,7 +3,7 @@ import argparse, datetime, hashlib, html, json, os, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSION="0.2.0"
+VERSION="0.3.0"
 DEFAULTS={"web":["mobile-native","break-ui","emil-design-eng","review-animations","animation-performance"],"expo":["animate-expo","break-ui"],"native":[],"unknown":[]}
 
 def item(id,status,message,evidence="",scope="repository",severity="required"):
@@ -45,7 +45,7 @@ def repository(root,cfg):
             rows.append(item("HASH."+s,"NOT TESTED" if not expected else "PASS" if expected==digest else "FAIL","SHA-256 verification",digest,severity="required" if expected else "advisory"))
         rows.append(item("AGENT."+s,"PASS" if s in agent else "REVIEW","Skill name reference; not proof of usage","AGENTS.md",severity="advisory"))
     rows.append(item("AI.USAGE","NOT TESTED","Skill presence is not proof of usage.",severity="advisory"))
-    rows.append(item("DESIGN.TOKENS","NOT TESTED","Project-specific checks required.",severity="advisory"))
+    if not cfg.get("design_checks"): rows.append(item("DESIGN.TOKENS","NOT TESTED","Project-specific checks required.",severity="advisory"))
     if platform=="unknown": rows.append(item("PROFILE","NOT TESTED","Explicit platform configuration required."))
     return platform,rows
 
@@ -56,6 +56,34 @@ const desc=e=>({tag:e.tagName.toLowerCase(),id:e.id,label:(e.getAttribute('aria-
 const controls=[...document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(visible);
 return {scrollWidth:document.documentElement.scrollWidth,controls:controls.length,small:controls.filter(e=>{const r=e.getBoundingClientRect();return r.width<44||r.height<44}).map(desc).slice(0,40),inputs:[...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select')].filter(visible).filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(desc).slice(0,40),viewport:document.querySelector('meta[name=viewport]')?.content||'',broken:[...document.images].filter(e=>e.complete&&!e.naturalWidth&&visible(e)).length};
 }"""
+
+def design_checks(page,cfg,scope,pic):
+    rows=[]
+    for i,rule in enumerate(cfg.get("design_checks",[])):
+        name=rule.get("id",f"DSG-{i+1}")
+        selector=rule["selector"]; prop=rule["property"]; expected=rule["expected"]
+        loc=page.locator(selector); count=loc.count()
+        if not count:
+            rows.append(item(name,"NOT TESTED","No elements match design selector",selector,scope))
+            continue
+        values=loc.evaluate_all("(els, prop) => els.map(e=>getComputedStyle(e).getPropertyValue(prop).trim())",prop)
+        allowed=expected if isinstance(expected,list) else [expected]
+        bad=sorted(set(v for v in values if v not in allowed))
+        rows.append(item(name,"FAIL" if bad else "PASS",f"{selector} / {prop}: {count} matched; unexpected values: {bad}",pic,scope))
+    return rows
+
+def accessibility_hints(page,scope,pic):
+    data=page.evaluate("""() => ({
+       title: document.title.trim(),
+       language: document.documentElement.lang.trim(),
+       unnamed: [...document.querySelectorAll('button,[role=button],a[href]')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.textContent.trim() && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby') && !e.getAttribute('title') && !e.querySelector('img[alt],svg title')).map(e=>e.tagName+'#'+e.id).slice(0,40),
+       missingAlt: [...document.images].filter(e=>e.getClientRects().length&&!e.hasAttribute('alt')).length
+    })""")
+    return [item("A11Y.TITLE","PASS" if data["title"] else "REVIEW","Document title present" if data["title"] else "Missing document title",pic,scope,"advisory"),
+            item("A11Y.LANG","PASS" if data["language"] else "REVIEW","Document language declaration",pic,scope,"advisory"),
+            item("A11Y.NAME","REVIEW" if data["unnamed"] else "PASS","Potential unnamed controls: "+str(data["unnamed"]),pic,scope,"advisory"),
+            item("A11Y.ALT","REVIEW" if data["missingAlt"] else "PASS","Rendered images missing alt attribute: "+str(data["missingAlt"]),pic,scope,"advisory"),
+            item("A11Y.FULL","NOT TESTED","Heuristics are not an accessibility conformance audit",scope=scope,severity="advisory")]
 
 def browser(base,cfg,out,fixture=None):
     if not base and fixture is None: return [item("WEB.RUN","NOT TESTED","No running URL provided.")]
@@ -89,6 +117,8 @@ def browser(base,cfg,out,fixture=None):
                         ok=response is not None and 200<=response.status<400
                         rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
                         if not ok: continue
+                    rows+=design_checks(page,cfg,scope,pic)
+                    rows+=accessibility_hints(page,scope,pic)
                     overflow=d["scrollWidth"]-width
                     rows.append(item("MOB-002","FAIL" if overflow>1 else "PASS",f"Horizontal overflow: {overflow}px",pic,scope))
                     rows.append(item("WEB.JS","FAIL" if errors else "PASS",f"Uncaught JS errors: {len(errors)}",pic,scope))
