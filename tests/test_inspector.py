@@ -54,4 +54,13 @@ class InspectorTests(unittest.TestCase):
     self.assertTrue((out/'screen-0-320.png').is_file())
     self.assertEqual(loads((out/'report.json').read_text())['verdict'],'BLOCK')
   finally:srv.shutdown();srv.server_close();thread.join()
+ def test_design_contract_and_accessibility(self):
+  with tempfile.TemporaryDirectory() as d:
+   fixture='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><button class="primary" style="font-size:12px"></button><img src="bad"></body></html>'
+   cfg={'routes':['/'],'widths':[390],'design_checks':[{'id':'DSG-FONT','selector':'.primary','property':'font-size','expected':'16px'},{'id':'DSG-ABSENT','selector':'.not-here','property':'color','expected':'rgb(0, 0, 0)'}]}
+   r=browser(None,cfg,Path(d),fixture=fixture)
+   self.assertTrue(any(x['id']=='DSG-FONT' and x['status']=='FAIL' for x in r),r)
+   self.assertTrue(any(x['id']=='DSG-ABSENT' and x['status']=='NOT TESTED' for x in r),r)
+   self.assertTrue(any(x['id']=='A11Y.TITLE' and x['status']=='REVIEW' for x in r),r)
+   self.assertTrue(any(x['id']=='A11Y.ALT' and x['status']=='REVIEW' for x in r),r)
 if __name__=='__main__':unittest.main()
