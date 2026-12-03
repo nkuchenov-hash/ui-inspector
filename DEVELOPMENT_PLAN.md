@@ -11,11 +11,11 @@ passed on this exact revision. Preserve reusable CLI, report paths, and approved
 | 3. Skills Manager | Pinned local import verified; upgrades and usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
 | 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
 | 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
-| 6. Test engine | Chromium, axe, laboratory layout shift and baselines verified | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
+| 6. Test engine | Chromium, axe, layout shift, baselines and extra emulation profiles | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
 | 7. AI reviewer | CLI adapter implemented; real provider and workflow validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
 | 8. GitHub | Public snapshot implemented; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
 | 9. UI | Local responsive project, skill, rule, history and report views | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
-| 10. Integration tests | 17 local tests passed; end-to-end remote checks pending | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
+| 10. Integration tests | Core unit and browser tests pass in CI; reusable workflow verification added | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
 | 11. Self-audit | 12 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |
 | 12. Real projects | 4 scoped public pilots completed; native, backends and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
 | 13. Deployment | Pending | 8–12 | Durable private runtime, authentication, browser worker isolation, restricted networking and private artifact storage |
@@ -37,3 +37,7 @@ a fail-closed gate, real HTTP capture, screenshot approval and pixel regression.
 The authenticated panel was audited at three viewports across four routes. In this
 sample 148 checks passed, 10 were advisory review and 17 were untested.
 See [pilot results](docs/pilot-results.md) for exact coverage and observed issues.
+
+Preferences now record approved global or project-scoped decisions. Explicit local
+design contracts override matching preference checks. Publish-ready promotion,
+native device coverage and a verified private deployment remain acceptance items.

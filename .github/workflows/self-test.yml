@@ -44,3 +44,8 @@ jobs:
           path: demo-report/
           if-no-files-found: warn
           retention-days: 7
+
+  reusable-audit:
+    uses: ./.github/workflows/audit.yml
+    with:
+      enforce: false

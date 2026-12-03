@@ -30,7 +30,7 @@ def approve(report_dir,baseline_dir):
     for r in doc["checks"]:
         if r["id"]!="MOB-002" or r["scope"] not in scopes:continue
         pic=r["evidence"]
-        if not re.fullmatch(r"screen-\d+-\d+\.png",pic):raise ValueError("Invalid screenshot reference")
+        if not re.fullmatch(r"screen-\d+-\d+(?:-[a-z-]+)?\.png",pic):raise ValueError("Invalid screenshot reference")
         path=(report_dir/pic).resolve()
         if not path.is_relative_to(report_dir) or not path.is_file():raise ValueError("Missing or external screenshot")
         selected[r["scope"]]=path

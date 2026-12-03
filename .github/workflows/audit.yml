@@ -10,7 +10,7 @@ on:
       engine-ref:
         description: Immutable UI Inspector engine commit SHA
         type: string
-        default: 801d1fd9b9714030fc85e05bcd57220eff10f89c
+        default: 9ff0b8232b126f378b0f2cdf7163afa339a3c01d
       enforce:
         description: Fail on required failures or untested required checks
         type: boolean

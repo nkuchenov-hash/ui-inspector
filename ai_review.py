@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from audit_results import result
 from rule_registry import guidelines
 
-SCREEN = re.compile(r"screen-\d+-\d+\.png")
+SCREEN = re.compile(r"screen-\d+-\d+(?:-[a-z-]+)?\.png")
 
 
 class NoRedirect(HTTPRedirectHandler):

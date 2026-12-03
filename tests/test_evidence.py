@@ -44,6 +44,35 @@ class EvidenceTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 repository_name(value)
 
+    def test_scoped_preferences_respect_explicit_project_contract(self):
+        from preferences import for_audit, record
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            decision = {
+                "id": "spacing", "description": "Use the regular button gap", "reason": "Approved density",
+                "check": {"selector": ".button", "property": "gap", "expected": "8px"},
+            }
+            record(home, None, decision)
+            project_check = {**decision["check"], "expected": "12px"}
+            record(home, "alpha", {**decision, "check": project_check})
+            self.assertEqual(for_audit(home, "beta", [])[0]["expected"], "8px")
+            self.assertEqual(for_audit(home, "alpha", [])[0]["expected"], "12px")
+            self.assertEqual(for_audit(home, "alpha", [project_check]), [])
+
+    def test_browser_profiles_apply_actual_media_settings(self):
+        html = ("""<html lang="en"><title>Profile</title><meta name="viewport" content="width=device-width">
+                <style>@media (prefers-color-scheme: dark) {body{color:rgb(200, 200, 200)}}</style>
+                <p>Profile test</p></html>""")
+        cfg = {"widths": [390], "browser_profiles": ["mobile-dark"],
+               "design_checks": [{"id": "test.dark", "selector": "body", "property": "color",
+                                  "expected": "rgb(200, 200, 200)"}]}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            rows = browser(None, cfg, path, fixture=html)
+            matches = [row for row in rows if row["id"] == "test.dark"]
+            self.assertEqual([row["status"] for row in matches], ["FAIL", "PASS"], matches)
+            self.assertTrue((path / "screen-0-390-mobile-dark.png").is_file())
+
     def test_ai_endpoint_requires_explicit_remote_opt_in(self):
         with self.assertRaises(ValueError):
             endpoint_url("https://provider.example/v1", False)

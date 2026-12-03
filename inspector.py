@@ -6,8 +6,15 @@ from accessibility import scan as axe_scan
 from browser_metrics import OBSERVER, layout_shift
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
+from repository_inventory import inventory
 
 VERSION="0.5.0-dev"
+EMULATION = {
+    "mobile-landscape": {"width": 844, "height": 390, "mobile": True},
+    "mobile-dark": {"width": 390, "height": 844, "mobile": True, "color_scheme": "dark"},
+    "mobile-reduced-motion": {"width": 390, "height": 844, "mobile": True, "reduced_motion": "reduce"},
+    "desktop-dark": {"width": 1280, "height": 900, "mobile": False, "color_scheme": "dark"},
+}
 DEFAULTS={"web":["mobile-native","break-ui","emil-design-eng","review-animations","animation-performance"],"expo":["animate-expo","break-ui"],"native":[],"unknown":[]}
 
 def inside(root,path):
@@ -63,14 +70,15 @@ def design_checks(page,cfg,scope,pic):
     for i,rule in enumerate(cfg.get("design_checks",[])):
         name=rule.get("id",f"DSG-{i+1}")
         selector=rule["selector"]; prop=rule["property"]; expected=rule["expected"]
+        severity = "advisory" if name.startswith("PREF.") else "required"
         loc=page.locator(selector); count=loc.count()
         if not count:
-            rows.append(item(name,"NOT TESTED","No elements match design selector",selector,scope))
+            rows.append(item(name,"NOT TESTED","No elements match design selector",selector,scope,severity))
             continue
         values=loc.evaluate_all("(els, prop) => els.map(e=>getComputedStyle(e).getPropertyValue(prop).trim())",prop)
         allowed=expected if isinstance(expected,list) else [expected]
         bad=sorted(set(v for v in values if v not in allowed))
-        rows.append(item(name,"FAIL" if bad else "PASS",f"{selector} / {prop}: {count} matched; unexpected values: {bad}",pic,scope))
+        rows.append(item(name,"FAIL" if bad else "PASS",f"{selector} / {prop}: {count} matched; unexpected values: {bad}",pic,scope,severity))
     return rows
 
 def accessibility_hints(page,scope,pic):
@@ -94,43 +102,63 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
         return [item("WEB.COVERAGE","NOT TESTED","Nonempty route and viewport inventories required.")]
     if any(type(w) is not int or not 240<=w<=3840 for w in widths): raise ValueError("Invalid viewport width")
     if len(set(widths))!=len(widths): raise ValueError("Duplicate viewport widths")
-    if len(routes) * len(widths) > 300: raise ValueError("Maximum 300 route and viewport combinations per audit")
+    extra = cfg.get("browser_profiles", [])
+    if not isinstance(extra, list) or any(not isinstance(p, str) or p not in EMULATION for p in extra):
+        raise ValueError("Invalid browser profile")
+    if len(set(extra)) != len(extra):
+        raise ValueError("Duplicate browser profiles")
+    matrix = [("", {"width": w, "height": 844 if w < 600 else 900, "mobile": w < 600})
+              for w in widths] + [(p, EMULATION[p]) for p in extra]
+    if len(routes) * len(matrix) > 300: raise ValueError("Maximum 300 route and viewport combinations per audit")
     if any(not isinstance(route,str) or not route.startswith("/") or route.startswith("//") or "\\" in route for route in routes):
         raise ValueError("Invalid route")
     if len(set(routes))!=len(routes): raise ValueError("Duplicate routes")
     from playwright.sync_api import sync_playwright
     rows=[]; out.mkdir(parents=True,exist_ok=True)
-    if not any(w<600 for w in widths): rows.append(item("WEB.MOBILE","NOT TESTED","No mobile viewport configured."))
+    if not any(spec["mobile"] for _, spec in matrix): rows.append(item("WEB.MOBILE","NOT TESTED","No mobile viewport configured."))
     with sync_playwright() as pw:
         opts={"headless":True}
         if os.getenv("UI_INSPECTOR_CHROMIUM"): opts["executable_path"]=os.environ["UI_INSPECTOR_CHROMIUM"]
         try: b=pw.chromium.launch(**opts)
         except Exception as e: return [item("WEB.RUN","NOT TESTED",str(e))]
         for ri,route in enumerate(routes):
-            for width in widths:
-                mobile=width<600; scope=f"{route} @ {width}px"
-                ctx=b.new_context(viewport={"width":width,"height":844 if mobile else 900},is_mobile=mobile,has_touch=mobile,device_scale_factor=1,service_workers="block" if read_only_network else "allow")
+            for profile, spec in matrix:
+                width, height, mobile = spec["width"], spec["height"], spec["mobile"]
+                scope = f"{route} @ {width}px" + (f" ({profile})" if profile else "")
+                stem = f"{ri}-{width}" + (f"-{profile}" if profile else "")
+                overrides = {key: spec[key] for key in ("color_scheme", "reduced_motion") if key in spec}
+                ctx = b.new_context(viewport={"width": width, "height": height}, is_mobile=mobile,
+                                    has_touch=mobile, device_scale_factor=1,
+                                    service_workers="block" if read_only_network else "allow", **overrides)
                 if read_only_network and base:
                     origin = urlsplit(base)
                     ctx.set_default_timeout(10000)
                     def limit_network(route):
                         request = route.request
                         target = urlsplit(request.url)
-                        if (target.scheme, target.netloc) == (origin.scheme, origin.netloc) and request.method in ("GET", "HEAD"):
-                            route.continue_()
-                        else:
+                        if (target.scheme, target.netloc) != (origin.scheme, origin.netloc) or request.method not in ("GET", "HEAD"):
+                            route.abort()
+                            return
+                        try:
+                            response = route.fetch(max_redirects=0, timeout=10000)
+                            if response.status in (301, 302, 303, 307, 308):
+                                route.abort()
+                            else:
+                                route.fulfill(response=response)
+                        except Exception:
                             route.abort()
                     ctx.route("**/*", limit_network)
+                    ctx.route_web_socket("**/*", lambda connection: connection.close())
                 if auth_cookie:
                     ctx.add_cookies([auth_cookie])
                 ctx.add_init_script(f"({OBSERVER})()")
                 page=ctx.new_page(); errors=[]; page.on("pageerror",lambda e: errors.append(str(e)))
-                pic=f"screen-{ri}-{width}.png"
+                pic=f"screen-{stem}.png"
                 try:
                     if fixture is not None: page.set_content(fixture,wait_until="load",timeout=20000); response=None
                     else: response=page.goto(base.rstrip("/")+route,wait_until="load",timeout=20000)
                     if fixture is not None: page.evaluate(OBSERVER)
-                    rows.append(layout_shift(page,scope,out,f"{ri}-{width}"))
+                    rows.append(layout_shift(page,scope,out,stem))
                     page.screenshot(path=str(out/pic),animations="disabled",timeout=10000)
                     d=page.evaluate(JS)
                     if fixture is None:
@@ -139,12 +167,12 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False):
                         if not ok: continue
                     if cfg.get("_visual_dir"):
                         from visual import check
-                        diff=f"diff-{ri}-{width}.png"
+                        diff=f"diff-{stem}.png"
                         v=check(out/pic,Path(cfg["_visual_dir"]),scope,out/diff,cfg["name"],cfg.get("visual_channel_tolerance",16),cfg.get("visual_changed_limit",0.005))
                         rows.append(item("VIS-001",v["status"],v["reason"],pic+(" | "+diff if (out/diff).is_file() else ""),scope))
                     rows+=design_checks(page,cfg,scope,pic)
                     rows+=accessibility_hints(page,scope,pic)
-                    rows.append(axe_scan(page,scope,out,f"{ri}-{width}"))
+                    rows.append(axe_scan(page,scope,out,stem))
                     overflow=max(0,d["scrollWidth"]-d["clientWidth"])
                     rows.append(item("MOB-002","FAIL" if overflow>1 else "PASS",f"Horizontal overflow: {overflow}px",pic,scope))
                     rows.append(item("WEB.JS","FAIL" if errors else "PASS",f"Uncaught JS errors: {len(errors)}",pic,scope))
@@ -171,7 +199,7 @@ def report(out,doc):
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+\.png|(?:axe|layout)-\d+-\d+\.json", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
                          "axe": "Accessibility results", "layout": "Layout shifts"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
@@ -190,13 +218,23 @@ def report(out,doc):
                       '<th scope="col">Result</th><th scope="col">Evidence</th></tr></thead><tbody>'
                       + "".join(findings) + "</tbody></table></div></section>")
     status_links = " · ".join(links)
+    inventory_view = ""
+    if doc.get("inventory"):
+        groups_view = []
+        for label, group in doc["inventory"].items():
+            if label == "skill_name_collisions":
+                continue
+            paths = "".join(f"<li><code>{esc(path)}</code></li>" for path in group["sample"])
+            groups_view.append(f'<h3>{esc(label.replace("_", " ").capitalize())} ({group["count"]})</h3><ul>{paths}</ul>')
+        if groups_view:
+            inventory_view = '<details><summary>Repository inventory</summary>' + "".join(groups_view) + '</details>'
     (out/"index.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>Audit · UI Inspector</title><style>{STYLE}</style></head>'
         f'<body><main><h1>{esc(doc["project"])}</h1><p>{esc(doc["verdict"])}</p>'
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
-        + "".join(groups) + "</main></body></html>", encoding="utf-8")
+        + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
 def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False):
     cfg={**cfg,"name":cfg.get("name",root.name)}
@@ -213,9 +251,14 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False):
     required = policy.get("required_rules", [])
     if not isinstance(required, list) or any(not isinstance(rule, str) or not rule for rule in required):
         raise ValueError("release_gate.required_rules must be a list of rule IDs")
+    repo_inventory = inventory(root)
+    names = repo_inventory["skill_name_collisions"]
+    if names:
+        rows.append(item("SKILL.DUPLICATE", "REVIEW", "Multiple skills share the same directory name.",
+                         json.dumps(names, ensure_ascii=False), severity="advisory"))
     verdict, gate = release_gate(rows, required)
     annotate(rows, {rule.get("id", f"DSG-{i + 1}") for i, rule in enumerate(cfg.get("design_checks", []))})
-    doc=dict(version=VERSION,project=cfg.get("name",root.name),platform=platform,commit=commit,timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),verdict=verdict,gate=gate,checks=rows)
+    doc=dict(version=VERSION,project=cfg.get("name",root.name),platform=platform,commit=commit,timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),verdict=verdict,gate=gate,inventory=repo_inventory,checks=rows)
     report(out,doc);return doc
 
 def main():

@@ -3,6 +3,7 @@ import argparse, datetime, html, json, re, secrets, sys, webbrowser
 from pathlib import Path
 from inspector import run, detect, inside
 from github_projects import repository_name, snapshot
+from preferences import for_audit
 
 def load(home):
     p=home/"projects.json"
@@ -43,7 +44,8 @@ def audit(home,id):
         connection = p["github"]
         root = snapshot(home, id, connection["repository"], connection["branch"])
     c=inside(root,"ui-inspector.json"); cfg=json.loads(c.read_text(encoding="utf-8")) if c.is_file() else {}
-    cfg={**cfg,"name":id}
+    contract = cfg.get("design_checks", [])
+    cfg = {**cfg, "name": id, "design_checks": [*contract, *for_audit(home, id, contract)]}
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")+"-"+secrets.token_hex(4)
     out=home/"reports"/id/stamp
     doc=run(root,cfg,p["url"],out)
@@ -62,8 +64,8 @@ def dashboard(home):
             except (OSError,ValueError):continue
             counts={s:sum(r["status"]==s for r in d["checks"]) for s in ("PASS","FAIL","REVIEW","NOT TESTED","N/A")}
             link=f"reports/{id}/{f.parent.name}/index.html"
-            runs.append(f'<tr><td><a href="{link}">{esc(d["timestamp"])}</a></td><td>{esc(d["verdict"])}</td><td>{counts["PASS"]}</td><td>{counts["FAIL"]}</td><td>{counts["REVIEW"]}</td><td>{counts["NOT TESTED"]}</td></tr>')
-        table='<table><thead><tr><th>Run</th><th>Verdict</th><th>Pass</th><th>Fail</th><th>Review</th><th>Untested</th></tr></thead><tbody>'+"".join(runs)+'</tbody></table>' if runs else '<p class="muted">No audit yet</p>'
+            runs.append(f'<tr><td><a href="{link}">{esc(d["timestamp"])}</a></td><td>{esc(d["verdict"])}</td><td>{esc(d.get("commit", "unknown")[:12])}</td><td>{counts["PASS"]}</td><td>{counts["FAIL"]}</td><td>{counts["REVIEW"]}</td><td>{counts["NOT TESTED"]}</td><td>{counts["N/A"]}</td></tr>')
+        table='<table><thead><tr><th>Run</th><th>Verdict</th><th>Commit</th><th>Pass</th><th>Fail</th><th>Review</th><th>Untested</th><th>N/A</th></tr></thead><tbody>'+"".join(runs)+'</tbody></table>' if runs else '<p class="muted">No audit yet</p>'
         cards.append(f'<section><h2>{esc(id)}</h2><p class="muted">{esc(p["platform"])} · {len(runs)} audits</p><div class="scroll" tabindex="0" role="region" aria-label="Audits for {esc(id)}">{table}</div></section>')
     out=home/"index.html"
     out.write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Inspector | History</title><style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font:15px/1.5 system-ui;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:28px;margin:0}h2{font-size:19px;margin:0}section{border:1px solid #8885;border-radius:10px;padding:20px;margin-top:16px}.muted{opacity:.7}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #8884}a{color:inherit;text-underline-offset:3px}</style><main><h1>Audit history</h1><p><a href="/">Projects</a></p>'''+("".join(cards) or '<p>No projects registered. Use projects.py add.</p>')+"</main></html>",encoding="utf-8")

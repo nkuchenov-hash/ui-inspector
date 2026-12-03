@@ -133,8 +133,8 @@ An audit report records source commit, gate blockers and scoped evidence. To req
 additional checks, set `"release_gate": {"required_rules": ["VIS-001", "WEB.CLS"]}`.
 Absent required results block the gate. Browser audits include pinned axe-core.
 Chromium emulation and automated accessibility results have separate manual coverage
-entries. The `--same-origin-read-only` CLI option restricts the browser to the given
-origin and read methods. Infrastructure-level isolation is required for a hosted worker.
+entries. The `--same-origin-read-only` CLI option allows same-origin HTTP GET/HEAD and blocks redirects,
+web sockets and service workers. Infrastructure-level isolation is required for a hosted worker.
 
 Browse the Skills catalog or import reviewed packages from pinned commits in a local
 upstream checkout. The command keeps license and digest metadata with the version:
@@ -154,3 +154,21 @@ python ai_review.py reports/run-001 screen-0-390.png --endpoint http://127.0.0.1
 Use `--context` to include a reviewed extract of a project design contract or
 source code. Remote providers require explicit `--allow-remote`; set the key via
 `UI_INSPECTOR_REVIEW_KEY`. AI observations are advisory and do not change gate decisions.
+
+### Approved design preferences
+
+Record a user-approved global or project-scoped decision outside the target repository:
+
+```sh
+python preferences.py decision.json --project example --approve
+```
+
+A decision contains an `id`, `description`, `reason`, and optionally a `check` with
+a CSS `selector`, `property`, and `expected` value. Applicable stored decisions
+appear as advisory computed-style checks on future project audits. A matching
+explicit project design contract takes priority. Accessibility runs independently.
+
+Optional `browser_profiles` adds named Chromium emulations to the existing
+viewport matrix: `mobile-landscape`, `mobile-dark`, `mobile-reduced-motion`
+and `desktop-dark`. These profiles exercise the corresponding browser settings.
+Reduced-motion capture does not verify how a particular interaction animates.
