@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "emil",
+      "url": "https://github.com/emilkowalski/skills",
+      "status": "catalog-reviewed",
+      "skills": [
+        "animation-vocabulary",
+        "pick-ui-library",
+        "prototype",
+        "ask-emil",
+        "emil-design-eng",
+        "animate",
+        "choreograph",
+        "apple-design",
+        "gestures",
+        "mobile-native",
+        "animation-performance",
+        "break-ui",
+        "fix-layout-shift",
+        "review-animations",
+        "find-animation-opportunities",
+        "improve-animations",
+        "remove-animations",
+        "animate-expo",
+        "ask-sonner",
+        "learn-taste"
+      ]
+    },
+    {
+      "id": "cue-design",
+      "url": "https://vibe-cat.ru/materials/cue-design/",
+      "status": "unverified-source-inaccessible"
+    },
+    {
+      "id": "impeccable",
+      "url": "https://impeccable.style/",
+      "status": "candidate"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "status": "candidate"
+    },
+    {
+      "id": "better-design-moddingflow",
+      "url": "https://github.com/Moddingflow/better-design",
+      "status": "candidate"
+    }
+  ],
+  "rules": [
+    {
+      "id": "MOB-001",
+      "title": "touch targets",
+      "method": "browser",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOB-002",
+      "title": "horizontal overflow",
+      "method": "browser",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOB-003",
+      "title": "sticky hover",
+      "method": "browser-device",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOB-004",
+      "title": "input focus zoom",
+      "method": "device",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOB-005",
+      "title": "viewport height",
+      "method": "static-browser",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOB-006",
+      "title": "safe area",
+      "method": "device",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOT-001",
+      "title": "unnecessary motion",
+      "method": "ai-review",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOT-002",
+      "title": "interruptible motion",
+      "method": "scenario",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "MOT-003",
+      "title": "dropped frames",
+      "method": "trace",
+      "status": "planned",
+      "source": "emil"
+    },
+    {
+      "id": "DSG-001",
+      "title": "typography tokens",
+      "method": "static-browser",
+      "status": "planned",
+      "source": "project-design-system"
+    },
+    {
+      "id": "DSG-002",
+      "title": "design tokens",
+      "method": "static-browser",
+      "status": "planned",
+      "source": "project-design-system"
+    },
+    {
+      "id": "DSG-003",
+      "title": "visual hierarchy",
+      "method": "ai-review",
+      "status": "planned",
+      "source": "project-design-system"
+    }
+  ]
+}
