@@ -24,4 +24,22 @@ class VisualTests(unittest.TestCase):
    p=Path(d);a=p/'a.png';b=p/'b.png'
    Image.new('RGB',(20,20)).save(a);Image.new('RGB',(21,20)).save(b)
    self.assertEqual(compare(a,b,p/'diff.png')['status'],'FAIL')
+ def test_browser_visual_regression(self):
+  from inspector import browser
+  from visual import key
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);baseline=p/'baseline';baseline.mkdir();out=p/'first';scope='/ @ 390px'
+   fixture='<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:white">Demo</body></html>'
+   cfg={'routes':['/'],'widths':[390],'name':'demo'}
+   browser(None,cfg,out,fixture=fixture)
+   self.assertTrue((out/'screen-0-390.png').is_file())
+   import shutil
+   shutil.copyfile(out/'screen-0-390.png',baseline/(key(scope)+'.png'))
+   (baseline/'manifest.json').write_text(json.dumps({'project':'demo','scopes':[scope]}))
+   cfg['_visual_dir']=str(baseline)
+   r=browser(None,cfg,p/'second',fixture=fixture)
+   self.assertTrue(any(x['id']=='VIS-001' and x['status']=='PASS' for x in r),r)
+   r=browser(None,cfg,p/'third',fixture=fixture.replace('background:white','background:black'))
+   self.assertTrue(any(x['id']=='VIS-001' and x['status']=='FAIL' for x in r),r)
+   self.assertTrue((p/'third/diff-0-390.png').is_file())
 if __name__=='__main__':unittest.main()
