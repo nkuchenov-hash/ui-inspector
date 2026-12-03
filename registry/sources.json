@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "emil",
+      "url": "https://github.com/emilkowalski/skills",
+      "catalog": "https://aiforui.dev/skills",
+      "status": "candidate",
+      "skills": [
+        "mobile-native",
+        "gestures",
+        "fix-layout-shift",
+        "break-ui",
+        "animation-performance",
+        "review-animations",
+        "emil-design-eng",
+        "apple-design",
+        "animate-expo",
+        "learn-taste"
+      ]
+    },
+    {
+      "id": "impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "status": "candidate",
+      "integration": "detector CLI and expert review"
+    },
+    {
+      "id": "ui-skills",
+      "url": "https://github.com/ibelick/ui-skills",
+      "status": "candidate",
+      "skills": [
+        "baseline-ui",
+        "fixing-accessibility",
+        "fixing-motion-performance",
+        "improve-ui",
+        "create-design-md"
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "status": "candidate"
+    },
+    {
+      "id": "superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "status": "candidate"
+    },
+    {
+      "id": "cue-design",
+      "url": "https://vibe-cat.ru/materials/cue-design/",
+      "status": "unverified",
+      "note": "Exact page unavailable; do not activate or infer capabilities."
+    }
+  ],
+  "policy": {
+    "activation": "Review license, source, pinned commit, dependencies and instructions before activation. Never execute arbitrary skill instructions or installation commands from scanned repositories.",
+    "precedence": "Project design rules override aesthetic defaults; accessibility and safety exceptions must be explicit.",
+    "evidence": "Separate deterministic, AI advisory, manual and not-tested results."
+  }
+}
