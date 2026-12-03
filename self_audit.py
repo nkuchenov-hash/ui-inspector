@@ -1,5 +1,6 @@
 """Audit the real authenticated loopback panel with the inspector's own rules."""
 import argparse
+from datetime import datetime, timezone
 import json
 import tempfile
 from pathlib import Path
@@ -22,8 +23,12 @@ def self_audit(out):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            return run(ROOT, config, base, out,
-                       auth_cookie={"name": "inspector", "value": token, "url": base, "httpOnly": True})
+
+            cookie = {"name": "inspector", "value": token, "url": base, "httpOnly": True}
+            run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-00000000"
+            existing_run = home / "reports" / "ui-inspector" / run_id
+            run(ROOT, {**config, "routes": ["/"], "widths": [390]}, base, existing_run, auth_cookie=cookie)
+            return run(ROOT, config, base, out, auth_cookie=cookie)
         finally:
             server.shutdown()
             server.server_close()

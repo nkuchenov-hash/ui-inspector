@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from projects import load,add,audit,dashboard,valid_id,connect_github
 from panel_views import shell, rules_view, skills_view
+from audit_views import recorded_runs, audits_view, violations_view, design_view, lab_view
 
 def create_server(home,port=8765):
     home=home.resolve(); home.mkdir(parents=True,exist_ok=True)
@@ -50,6 +51,20 @@ def create_server(home,port=8765):
                 return self.respond(rules_view())
             if u.path == "/skills":
                 return self.respond(skills_view())
+            if u.path in ("/audits", "/releases", "/violations", "/design-systems", "/lab"):
+                runs = recorded_runs(home, load(home))
+                if u.path == "/violations":
+                    return self.respond(violations_view(runs, q))
+                if u.path == "/design-systems":
+                    return self.respond(design_view(runs))
+                if u.path == "/lab":
+                    return self.respond(lab_view(home, runs, q))
+                return self.respond(audits_view(runs, releases=u.path == "/releases"))
+            if u.path == "/settings":
+                return self.respond(shell("Settings",
+                    f"<dl><dt>Data directory</dt><dd><code>{esc(home)}</code></dd>"
+                    "<dt>Authentication</dt><dd>Local browser session</dd>"
+                    "<dt>Runtime</dt><dd>Chromium browser checks</dd></dl>"))
             if u.path=="/history":
                 return self.respond(dashboard(home).read_text(encoding="utf-8"))
             if u.path.startswith("/reports/"):

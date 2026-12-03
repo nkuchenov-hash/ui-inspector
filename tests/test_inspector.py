@@ -52,6 +52,17 @@ class InspectorTests(unittest.TestCase):
     self.assertTrue(any(x['id']=='WEB.HTTP' and x['status']=='PASS' for x in doc['checks']),doc)
     self.assertTrue(any(x['id']=='MOB-002' and x['status']=='FAIL' for x in doc['checks']),doc)
     self.assertTrue((out/'screen-0-320.png').is_file())
+    self.assertTrue((out/'elements-0-320.json').is_file())
+    from audit_views import lab_view
+    run_id = '20261204T000000Z-00000000'
+    private_path = Path(d)/'reports/demo'/run_id
+    private_path.parent.mkdir(parents=True)
+    out.rename(private_path)
+    rendered = lab_view(Path(d), [('demo',run_id,doc)], {'element':['0']})
+    self.assertIn('Selected element styles', rendered)
+    self.assertIn('capture-outline', rendered)
+    self.assertIn('name="capture"', rendered)
+    out = private_path
     self.assertEqual(loads((out/'report.json').read_text())['verdict'],'BLOCK')
   finally:srv.shutdown();srv.server_close();thread.join()
  def test_design_contract_and_accessibility(self):

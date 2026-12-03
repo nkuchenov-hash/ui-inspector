@@ -22,6 +22,11 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:var(--rule);overflow-wrap:anywhere}
 td:first-child{min-width:110px}
 summary{cursor:pointer;min-height:28px}
+figure{margin:16px 0;min-width:0}
+.capture-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.capture{position:relative;width:fit-content;max-width:100%}
+.capture img{display:block}
+.capture-outline{pointer-events:none;position:absolute;outline:2px solid #1976ff}
 img{max-width:100%;height:auto}
 @media (max-width:520px){main,nav{padding:12px}}
 """
@@ -33,7 +38,9 @@ def shell(title, body):
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · UI Inspector</title>
 <style>{STYLE}</style></head><body><nav aria-label="Main">
 <a href="/">Projects</a><a href="/skills">Skills</a><a href="/rules">Rules</a>
-<a href="/history">History</a></nav><main><h1>{title}</h1>{body}</main></body></html>"""
+<a href="/design-systems">Design systems</a><a href="/lab">Lab</a><a href="/audits">Audits</a>
+<a href="/violations">Violations</a><a href="/history">History</a><a href="/releases">Releases</a>
+<a href="/settings">Settings</a></nav><main><h1>{title}</h1>{body}</main></body></html>"""
 
 
 def table(headers, rows, label):

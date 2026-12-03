@@ -172,3 +172,11 @@ Optional `browser_profiles` adds named Chromium emulations to the existing
 viewport matrix: `mobile-landscape`, `mobile-dark`, `mobile-reduced-motion`
 and `desktop-dark`. These profiles exercise the corresponding browser settings.
 Reduced-motion capture does not verify how a particular interaction animates.
+
+### Exploring evidence in the panel
+
+Use Audits or History to open a report by project and source revision. Violations
+filters saved check results by status. Releases shows the latest recorded gate
+decision per project. Lab lets you select a saved screenshot, inspect visible controls
+and computed styles, and view the approved baseline and pixel differences when
+configured. All these pages use the same local authenticated session.

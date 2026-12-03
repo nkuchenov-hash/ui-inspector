@@ -1,7 +1,7 @@
 {
   "name": "UI Inspector",
   "platform": "web",
-  "routes": ["/", "/history", "/rules", "/skills"],
+  "routes": ["/", "/history", "/rules", "/skills", "/audits", "/releases", "/design-systems", "/violations", "/lab", "/settings"],
   "widths": [320, 390, 1280],
   "required_skills": [],
   "design_checks": [
