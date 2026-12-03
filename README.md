@@ -1,6 +1,6 @@
-# UI Inspector v0.2.0
+# UI Inspector v0.3.0
 
-Independent, read-only repository and browser quality auditor. The current version is a CLI with HTML and JSON reports, not a hosted application.
+Independent, read-only repository and browser quality auditor. The current version includes a CLI, HTML and JSON reports, local project registry and a loopback-only browser control panel. It is not a hosted multi-user service.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, automatic upstream skill retrieval and centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, automatic upstream skill retrieval and hosted centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
@@ -57,3 +57,21 @@ jobs:
 ```
 
 The workflow checks a running URL, not necessarily the exact commit; use a commit-specific preview URL for regression or release decisions. No native device certification or AI review is implied. Keep workflow access and report storage private for private applications.
+
+## Local browser control panel
+
+```sh
+python app.py
+```
+
+The application binds only to 127.0.0.1 and opens an authenticated launch link. Register a project by its existing local checkout path and optional authorized staging URL. Run audits and review their history. Project registry, reports and screenshots stay in ~/.ui-inspector by default. Never expose the local port via a public proxy. This is a trusted single-user workstation tool, not a hardened public server.
+
+CLI equivalents:
+
+```sh
+python projects.py add example /path/to/checkout --url http://localhost:3000
+python projects.py audit example
+python projects.py dashboard --open
+```
+
+The panel does not clone remote repositories or run project build scripts. Start the project separately; GitHub reusable audit workflow remains a separate integration path.
