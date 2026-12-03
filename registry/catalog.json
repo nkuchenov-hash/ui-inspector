@@ -54,14 +54,14 @@
       "id": "MOB-001",
       "title": "touch targets",
       "method": "browser",
-      "status": "planned",
+      "status": "implemented-heuristic-unverified-ci",
       "source": "emil"
     },
     {
       "id": "MOB-002",
       "title": "horizontal overflow",
       "method": "browser",
-      "status": "planned",
+      "status": "implemented-unverified-ci",
       "source": "emil"
     },
     {
