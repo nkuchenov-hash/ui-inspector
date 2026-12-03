@@ -341,13 +341,16 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "expert review",
-      "pass_criterion": "Long, empty, loading and error states have evidence",
-      "evidence": "State screenshots or scenario traces",
+      "method": "opt-in local browser text substitution",
+      "pass_criterion": "No additional measured horizontal overflow in configured text-only target",
+      "evidence": "Scenario screenshot and before/after geometry JSON",
       "remediation": "Test data extremes on the affected surface.",
-      "tests": [],
-      "version": 1,
-      "status": "planned/manual",
+      "tests": [
+        "test_stress_and_touch_evidence",
+        "test_explicit_opt_in_and_remote_denial"
+      ],
+      "version": 2,
+      "status": "partial: text states implemented; loading/error/data injection pending",
       "applicability": [
         "web"
       ]
@@ -489,13 +492,15 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "device",
-      "pass_criterion": "Required swipe and gesture workflows completed",
-      "evidence": "Scenario recording and assertions",
+      "method": "opt-in Chromium CDP touch-scroll emulation",
+      "pass_criterion": "Configured scroll target moves by at least the minimum expected distance",
+      "evidence": "Scenario screenshot and scroll delta JSON",
       "remediation": "Run project-defined touch workflows.",
-      "tests": [],
-      "version": 1,
-      "status": "planned/manual",
+      "tests": [
+        "test_stress_and_touch_evidence"
+      ],
+      "version": 2,
+      "status": "partial: scroll emulation implemented; physical gestures pending",
       "applicability": [
         "web"
       ]
@@ -506,13 +511,15 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "trace",
-      "pass_criterion": "Expected response and frame timing observed in scripted interactions",
-      "evidence": "Interaction trace and frame recording",
+      "method": "requestAnimationFrame sampling during opt-in swipe",
+      "pass_criterion": "Manual review of scoped frame intervals; no automatic motion verdict",
+      "evidence": "Scenario trace with measured callback intervals",
       "remediation": "Record motion under normal and reduced-motion preferences.",
-      "tests": [],
-      "version": 1,
-      "status": "planned/manual",
+      "tests": [
+        "test_stress_and_touch_evidence"
+      ],
+      "version": 2,
+      "status": "partial: frame callbacks measured; compositor and motion quality pending",
       "applicability": [
         "web"
       ]
