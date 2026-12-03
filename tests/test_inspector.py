@@ -20,4 +20,20 @@ class InspectorTests(unittest.TestCase):
   demo=Path(__file__).resolve().parents[1]/'demo/index.html'
   with tempfile.TemporaryDirectory() as d:
    r=browser(None,{'routes':['/'],'widths':[320,1280]},Path(d),fixture=demo.read_text());self.assertTrue(any(x['id']=='MOB-002' and x['status']=='FAIL' and '320px' in x['scope'] for x in r),r);self.assertTrue(any(x['id']=='MOB-002' and x['status']=='PASS' and '1280px' in x['scope'] for x in r),r);self.assertTrue(any(x['id']=='MOB-001' and x['status']=='REVIEW' for x in r),r)
+ def test_empty_coverage_never_passes(self):
+  with tempfile.TemporaryDirectory() as d:
+   r=browser(None,{'routes':[],'widths':[320]},Path(d),fixture='<html></html>')
+   self.assertEqual(r[0]['status'],'NOT TESTED')
+ def test_reviewed_skill_installation(self):
+  from skills_manager import plan,apply
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'project';p.mkdir();s=Path(d)/'source';s.mkdir();f=s/'mobile-native';f.mkdir();(f/'SKILL.md').write_text('reviewed');(f/'reference.md').write_text('notes')
+   cfg={'platform':'web','required_skills':['mobile-native']}
+   row=plan(p,s,cfg)['skills'][0];self.assertEqual(row['status'],'INSTALL AVAILABLE')
+   with self.assertRaises(ValueError):apply(p,s,cfg,{})
+   self.assertFalse((p/'.agents').exists())
+   self.assertEqual(apply(p,s,cfg,{'mobile-native':row['source_digest']})['skills'][0]['status'],'CURRENT')
+   (f/'reference.md').write_text('modified')
+   self.assertEqual(plan(p,s,cfg)['skills'][0]['status'],'DIFFERS — REVIEW')
+   self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'notes')
 if __name__=='__main__':unittest.main()
