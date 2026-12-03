@@ -23,6 +23,7 @@ def create_server(home,port=8765):
         def do_GET(self):
             if not self.allowed_host():return self.respond("Invalid host",403)
             u=urlsplit(self.path);q=parse_qs(u.query)
+            if u.path=="/healthz":return self.respond('{"status":"ok"}',kind="application/json")
             if u.path=="/start" and secrets.compare_digest(q.get("token",[""])[0],token):
                 self.send_response(303);self.send_header("Set-Cookie",f"inspector={token}; HttpOnly; SameSite=Strict; Path=/");self.send_header("Referrer-Policy","no-referrer");self.send_header("Location","/");self.end_headers();return
             if not self.auth():return self.respond("Open the one-time launch link from the terminal.",403)
