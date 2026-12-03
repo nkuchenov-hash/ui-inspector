@@ -195,4 +195,12 @@ Use a disposable unauthenticated local test app (not production data). The audit
 python inspector.py /path/to/project --url http://127.0.0.1:3000 --out reports/scenarios --scenarios
 ```
 
-Text scenarios require a single visible text-only leaf and measure additional horizontal overflow, not full UX correctness. Swipe checks use Chromium touch emulation and measure scroll delta. Frame callback intervals are advisory lab evidence only; motion remains REVIEW rather than automatic approval. No native device certification or arbitrary script execution. Scenarios produce JSON and PNG evidence. UI launch and richer loading/error scenarios remain pending.
+Text scenarios require a single visible text-only leaf and measure additional horizontal overflow, not full UX correctness. Swipe checks use Chromium touch emulation and measure scroll delta. Frame callback intervals are advisory lab evidence only; motion remains REVIEW rather than automatic approval. No native device certification or arbitrary script execution. Scenarios produce JSON and PNG evidence. The Projects panel also offers Run local scenarios for eligible local targets, and Lab shows screenshots and measurements. Richer loading/error scenarios remain pending.
+
+### Local AI review from the panel
+
+Set `UI_INSPECTOR_REVIEW_ENDPOINT` (an HTTP(S) loopback IP endpoint ending in the API version) and `UI_INSPECTOR_REVIEW_MODEL` before launching app.py. Optional `UI_INSPECTOR_REVIEW_KEY` is read from the environment, never the project configuration. Open Lab, select a successful capture, review it for sensitive information, optionally enter approved design context and choose Run local AI review.
+
+The result is stored separately alongside the selected audit, with source commit and capture SHA-256. It is not a release approval. If the image or commit no longer matches, the result is not shown as valid. The panel only permits a loopback provider; the remote CLI retains its explicit opt-in requirement. A local model or trusted local endpoint must actually be running. Provider contract tests use a fixture, not a real model.
+
+For a trusted single-user Linux host, see [private SSH-tunnel deployment](deployment/README.md). No public deployment or isolated untrusted browser worker is provided.
