@@ -15,3 +15,18 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests -v
+      - name: Produce synthetic defect report
+        run: |
+          python -m http.server 8766 --bind 127.0.0.1 --directory demo > /tmp/inspector-demo.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          python inspector.py demo --url http://127.0.0.1:8766 --out demo-report --config examples/ui-inspector.json
+          python -c "import json; d=json.load(open('demo-report/report.json')); assert any(c['id']=='MOB-002' and c['status']=='FAIL' for c in d['checks']), d; assert d['verdict']=='BLOCK'"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-ui-audit-report
+          path: demo-report/
+          if-no-files-found: warn
+          retention-days: 7
