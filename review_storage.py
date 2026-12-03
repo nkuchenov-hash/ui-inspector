@@ -31,9 +31,9 @@ def review_path(directory,screenshot):
     if not SCREEN.fullmatch(screenshot):raise ValueError("Invalid capture")
     return directory/("ai-review-"+screenshot.removeprefix("screen-").removesuffix(".png")+".json")
 
-def store_review(directory,screenshot,config):
+def store_review(directory,screenshot,config,context=None):
     picture,scope,commit=checked_picture(directory,screenshot)
-    doc=review(directory,screenshot,config["endpoint"],config["model"],config.get("key"),allow_remote=False)
+    doc=review(directory,screenshot,config["endpoint"],config["model"],config.get("key"),context=context,allow_remote=False)
     doc["timestamp"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
     doc["screenshot_sha256"]=hashlib.sha256(picture).hexdigest()
     destination=review_path(directory,screenshot)
