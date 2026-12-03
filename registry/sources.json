@@ -93,6 +93,12 @@
       "url": "DESIGN.md",
       "status": "project-owned",
       "installable": false
+    },
+    {
+      "id": "appium",
+      "url": "https://appium.io/docs/en/latest/reference/api/webdriver/",
+      "status": "protocol-reference",
+      "installable": false
     }
   ]
 }
