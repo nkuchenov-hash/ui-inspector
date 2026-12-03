@@ -2,15 +2,18 @@
 import argparse, html, json, secrets, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, urlencode
 from projects import load,add,audit,dashboard,valid_id,connect_github
 from scenarios import authorized as scenarios_authorized
 from panel_views import shell, rules_view, skills_view
 from audit_views import recorded_runs, audits_view, violations_view, design_view, lab_view
+from review_storage import provider_config, report_directory, store_review
+from ai_review import checked_picture
 
 def create_server(home,port=8765):
     home=home.resolve(); home.mkdir(parents=True,exist_ok=True)
     token=secrets.token_urlsafe(32); jobs={}; lock=threading.Lock()
+    reviewer=provider_config(); review_states={}
     esc=lambda s:html.escape(str(s),quote=True)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
@@ -63,7 +66,8 @@ def create_server(home,port=8765):
                 if u.path == "/design-systems":
                     return self.respond(design_view(runs))
                 if u.path == "/lab":
-                    return self.respond(lab_view(home, runs, q))
+                    with lock: states=dict(review_states)
+                    return self.respond(lab_view(home, runs, q, reviewer=reviewer, csrf=token, review_states=states))
                 return self.respond(audits_view(runs, releases=u.path == "/releases"))
             if u.path == "/settings":
                 return self.respond(shell("Settings",
@@ -111,6 +115,23 @@ def create_server(home,port=8765):
                         with lock:
                             jobs[id] = {"status": status}
                     threading.Thread(target=connect, daemon=True).start()
+                elif self.path=="/review":
+                    if not reviewer:raise ValueError("Local AI provider is not configured")
+                    run_id=get("run");capture=get("capture");context=get("context")
+                    if len(context)>2000:raise ValueError("Context too long")
+                    if id not in load(home):raise ValueError("Unknown project")
+                    directory=report_directory(home,id,run_id)
+                    checked_picture(directory,capture)
+                    key=(id,run_id,capture)
+                    with lock:
+                        if any(v=="Running" for v in review_states.values()):raise ValueError("An AI review is already running")
+                        review_states[key]="Running"
+                    def run_review():
+                        try:status=store_review(directory,capture,reviewer,context)["status"]
+                        except Exception:status="NOT TESTED"
+                        with lock:review_states[key]=status
+                    threading.Thread(target=run_review,daemon=True).start()
+                    return self.redirect("/lab?"+urlencode({"project":id,"run":run_id,"capture":capture}))
                 elif self.path=="/audit":
                     with lock:
                         registered=load(home)
