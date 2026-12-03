@@ -50,7 +50,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@f67fd465b04efdf322000e47f1ba0007e99ec1b1
+    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@1be7eb097a76497a72a56de7ae38e4b354ad67c5
     with:
       staging-url: ${{ vars.UI_STAGING_URL }}
       enforce: false
@@ -97,3 +97,5 @@ Add `design_checks` to the project configuration, e.g.:
 ```
 
 Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. Current accessibility checks are preliminary heuristics, not a full WCAG audit.
+
+CI also produces a synthetic UI audit report as an Actions artifact. Its deliberately defective demo is not a real project audit.
