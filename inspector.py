@@ -8,7 +8,7 @@ from elements import capture_controls
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
-from scenarios import authorized, validate as validate_scenarios, run_scenarios, RULES as SCENARIO_RULES
+from scenarios import authorized, validate as validate_scenarios, run_scenarios
 
 VERSION="0.5.0-dev"
 EMULATION = {
@@ -197,6 +197,8 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         rows.append(item("MOB-001","NOT TESTED" if not d["controls"] else "REVIEW" if d["small"] else "PASS",f"Controls below 44x44 CSS px: {len(d['small'])}",pic+" | "+json.dumps(d["small"],ensure_ascii=False),scope,"advisory"))
                         rows.append(item("WEB.INPUTS","REVIEW" if d["inputs"] else "PASS",f"Visible inputs below 16px: {len(d['inputs'])}",pic+" | "+json.dumps(d["inputs"],ensure_ascii=False),scope,"advisory"))
                     if scenarios:
+                        ctx.unroute_all(behavior="wait")
+                        ctx.route("**/*", lambda route: route.abort())
                         ctx.set_offline(True)
                         rows.extend(run_scenarios(page,scenarios,route,scope,out,stem,mobile))
                 except Exception as e: rows.append(item("WEB.SCREEN","NOT TESTED",str(e),scope=scope))
