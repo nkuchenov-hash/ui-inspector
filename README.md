@@ -241,3 +241,28 @@ The central public workflow reports aggregate rule results, not raw screenshots 
 ## Static web previews in caller repositories
 
 The reusable workflow supports `static-directory` (for example `.` or `web`) in place of `staging-url`. It serves a bounded copy of the caller checkout on the temporary runner, with no build scripts or persistent hosting. Dotfiles, symlinks and downloadable installers/archives are excluded; download links and native builds are not certified. Use a project config with the actual static routes and widths. Do not supply both a static directory and a staging URL. Pin both the workflow and engine to a reviewed revision that supports the input. Results apply to that checked-out snapshot, not an unrelated live deployment.
+
+## Skill application evidence
+
+A coding agent may record its actual decision and affected files in `ui-inspector.skill-usage.json` (schemaVersion 1, applications array). Each entry contains skill, scope, decision, skill_sha256 (the exact installed SKILL.md), and files (path/sha256 pairs from the checked-out project). Hashes must be SHA-256. The audit verifies the files and hashes, marks matching records REVIEW, stale or invalid records FAIL, and missing records NOT TESTED. A matching declaration does not prove that the agent followed the guidance. Keep sensitive decisions out of public commits. See the [fixture example](examples/skill-usage.example.json).
+
+Local opt-in scenarios additionally support `observe-motion` with a visible selector and duration_ms (200–2000) and `large-list` with an inert text-only first child and count (2–200). Motion samples capture requestAnimationFrame intervals, computed transforms, opacity and geometry; no compositor/physical-device certification is implied. List expansion checks for additional horizontal overflow and restores the fixture. Configured local network scenarios also support loading-state and error-state: specify route, a separate same-origin request_path, a visible-state selector, and optional timeout_ms. A GET is held or mocked with HTTP 503; the expected state is checked before closing the isolated page. This is a controlled fixture check, not a live backend availability test.
+
+Record an actual application (do not invent one):
+```sh
+python skill_usage.py /path/to/project --skill mobile-native --scope "Mobile menu" --decision "Use the approved responsive layout" --file index.html
+```
+
+For static caller workflow scenarios, set `scenarios: true` together with `static-directory` and define the explicit scenarios in project config. The default remains off. Never enable mutation or network-state scenarios against production data.
+
+## AI review without a persistent server
+
+The optional CPU adapter uses the pinned [SmolVLM-500M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-500M-Instruct) weights (Apache-2.0) with remote code disabled. Install the optional CPU PyTorch and Transformers dependencies listed in `.github/workflows/ai-cpu-smoke.yml`. Run:
+```sh
+python ai_cpu_review.py /path/to/report screen-0-390.png --out review.json
+```
+Only successful HTTP captures are accepted. The first run downloads model weights; inference runs locally. The compact model produces advisory free-text observations, not expert-grade structured approval. The existing OpenAI-compatible provider adapter remains available for stronger models. [Real CPU model smoke test](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47352678444) completed successfully on the Inspector's synthetic fixture. No target project image was sent to an external API.
+
+## Native runtime smoke test
+
+The manual `Real Android native smoke test` workflow creates a disposable emulator and Appium session against the system Settings app, then checks the adapter's actual PNG and hierarchy capture. This does not certify KADR, IImidge, physical hardware, iOS or Windows. The normal native adapter remains read-only against an explicitly authorized existing session.

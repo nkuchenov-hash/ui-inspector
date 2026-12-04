@@ -8,7 +8,8 @@ from elements import capture_controls
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
-from scenarios import authorized, validate as validate_scenarios, run_scenarios
+from skill_usage import verify as verify_skill_usage
+from scenarios import authorized, validate as validate_scenarios, run_scenarios, run_network_scenarios
 
 VERSION="0.5.0-dev"
 EMULATION = {
@@ -54,7 +55,7 @@ def repository(root,cfg):
             expected=cfg.get("skill_hashes",{}).get(s)
             rows.append(item("HASH."+s,"NOT TESTED" if not expected else "PASS" if expected==digest else "FAIL","SHA-256 verification",digest,severity="required" if expected else "advisory"))
         rows.append(item("AGENT."+s,"PASS" if s in agent else "REVIEW","Skill name reference; not proof of usage","AGENTS.md",severity="advisory"))
-    rows.append(item("AI.USAGE","NOT TESTED","Skill presence is not proof of usage.",severity="advisory"))
+    rows.extend(verify_skill_usage(root,cfg.get("required_skills",DEFAULTS[platform])))
     if not cfg.get("design_checks"): rows.append(item("DESIGN.TOKENS","NOT TESTED","Project-specific checks required.",severity="advisory"))
     if platform=="unknown": rows.append(item("PROFILE","NOT TESTED","Explicit platform configuration required."))
     return platform,rows
@@ -197,6 +198,7 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         rows.append(item("MOB-001","NOT TESTED" if not d["controls"] else "REVIEW" if d["small"] else "PASS",f"Controls below 44x44 CSS px: {len(d['small'])}",pic+" | "+json.dumps(d["small"],ensure_ascii=False),scope,"advisory"))
                         rows.append(item("WEB.INPUTS","REVIEW" if d["inputs"] else "PASS",f"Visible inputs below 16px: {len(d['inputs'])}",pic+" | "+json.dumps(d["inputs"],ensure_ascii=False),scope,"advisory"))
                     if scenarios:
+                        rows.extend(run_network_scenarios(ctx,base,scenarios,route,scope,out,stem))
                         ctx.unroute_all(behavior="wait")
                         ctx.route("**/*", lambda route: route.abort())
                         ctx.set_offline(True)

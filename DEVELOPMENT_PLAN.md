@@ -8,18 +8,18 @@ passed on this exact revision. Preserve reusable CLI, report paths, and approved
 |---|---|---|---|
 | 1. Repository audit | Complete | GitHub read access | Inventory refs, review code and CI, reproduce 12 baseline tests |
 | 2. Core | Verified in local tests | 1 | Missing evidence and untested required checks block release, existing report consumers work |
-| 3. Skills Manager | All 23 pinned package imports verified; hash-approved install/update; actual usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
+| 3. Skills Manager | All 23 pinned package imports verified; hash-approved install/update; hash-bound author receipts implemented; independent usage attestation unavailable | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
 | 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
 | 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
-| 6. Test engine | Chromium, axe, layout shift, baselines, extra profiles; local text and touch scenarios verified by CI | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
-| 7. AI reviewer | CLI and local panel flow verified against HTTP fixture; real model validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
-| 8. GitHub | Central manual public source/static audit and reusable workflow verified; onboarding proposal implemented; private caller pilot pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
+| 6. Test engine | Chromium, axe, layout shift, baselines, extra profiles; local text/touch and expanded motion/list/loading/error scenarios; verify latest CI | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
+| 7. AI reviewer | CLI and local panel verified against HTTP fixture; real compact CPU vision inference passed on synthetic UI; expert quality not established | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
+| 8. GitHub | Central manual public source/static audit and reusable workflow verified; onboarding implemented and four public integrations activated; private caller CI blocked | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
 | 9. UI | All ten local sections, report filters, capture comparison, element inspection and verified local scenario action | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
 | 10. Integration tests | Core unit and browser tests pass in CI; reusable workflow verification added | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
 | 11. Self-audit | 30 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |
-| 12. Real projects | 4 scoped public pilots completed; native, backends and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
+| 12. Real projects | four public caller integrations merged; private runtime, actual apps and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
 | 13. Distribution | GitHub-first Actions and local optional panel; no dedicated server required | 8–12 | Default-branch manual audit and pinned reusable workflow, privacy-safe summaries and optional private evidence |
-| 14. Acceptance | GitHub-first core release candidate; full extended coverage remains open | 1–13 | Verified default branch, GitHub Actions links, integration docs, explicit remaining coverage and target-specific adoption |
+| 14. Acceptance | GitHub-first core published; explicit extended coverage limitations remain | 1–13 | Verified default branch, GitHub Actions links, integration docs, explicit remaining coverage and target-specific adoption |
 
 ## Baseline findings
 
@@ -62,3 +62,14 @@ The operator explicitly chose GitHub distribution rather than a dedicated server
 - Central public Home Twin static pilot completed in [CI 47342937113](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342937113); gate BLOCK, 58 PASS, 7 FAIL, 9 REVIEW, 12 NOT TESTED. No target project files were modified.
 - Generated onboarding proposals preserve existing target instructions. A target maintainer reviews before adopting. Public summaries omit raw evidence; private caller artifacts retain it.
 - Pending extended acceptance: private target pilot, actual model inference, actual native devices, remaining motion and stress scenarios, evidence of agent skill use, and adoption of the workflow in target repositories. LIFE OS remains unidentified. Dedicated hosting is explicitly out of scope.
+
+
+## Final-coverage follow-up (2026-12-04)
+
+- Default-branch GitHub-first and static caller workflows passed CI [47348346400](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47348346400).
+- Report-only onboarding changes (workflow and configuration only) merged into Home Twin, MarketRadar, KADR public, and IImidge public release; their application sources were not edited. Three public static UI pilots ran on their caller checkout; MarketRadar remains repository-only until its own authorized preview is supplied. CI success means the audit ran, not that the app passed its quality gate.
+- Private caller workflows failed before usable logs were produced, including a retry. Do not merge those unverified onboarding branches. No private code or evidence was transferred to a public repo.
+- Added SHA-256-bound author-declared Skill application receipts. Valid records remain REVIEW; stale/invalid records FAIL; missing records NOT TESTED. Actual agent reasoning cannot be certified from a receipt.
+- Expanded opt-in scenarios to sampled motion geometry/styles, large lists, loading indicators and HTTP error states. They use explicit local fixtures and preserve advisory scope. Real compositor performance and physical gestures still need separate testing.
+- Actual CPU vision inference [47352678444](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47352678444) returned an advisory review using a pinned compact open-weight model on the synthetic demo. Expert quality and real-project review remain unverified. Optional model and Android-emulator smoke workflows do not require a permanent server.
+- Native smoke workflow targets the emulator system Settings app, not any user's application. Physical devices, real KADR/IImidge builds and LIFE OS remain external acceptance dependencies.

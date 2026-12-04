@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "applications": [
+    {
+      "skill": "mobile-native",
+      "scope": "Example mobile navigation",
+      "decision": "Example only: use a responsive layout and check real viewport overflow.",
+      "skill_sha256": "REPLACE_WITH_SHA256_OF_INSTALLED_SKILL",
+      "files": [
+        {
+          "path": "index.html",
+          "sha256": "REPLACE_WITH_SHA256_OF_EVIDENCE_FILE"
+        }
+      ]
+    }
+  ]
+}
