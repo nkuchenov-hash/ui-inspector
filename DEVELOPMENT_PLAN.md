@@ -61,7 +61,7 @@ The operator explicitly chose GitHub distribution rather than a dedicated server
 - Two project-owned Skills are required by the Inspector's own configuration.
 - Central public Home Twin static pilot completed in [CI 47342937113](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342937113); gate BLOCK, 58 PASS, 7 FAIL, 9 REVIEW, 12 NOT TESTED. No target project files were modified.
 - Generated onboarding proposals preserve existing target instructions. A target maintainer reviews before adopting. Public summaries omit raw evidence; private caller artifacts retain it.
-- Pending extended acceptance: private target pilot, actual model inference, actual native devices, remaining motion and stress scenarios, evidence of agent skill use, and adoption of the workflow in target repositories. LIFE OS remains unidentified. Dedicated hosting is explicitly out of scope.
+- Pending extended acceptance: private target pilot, actual model inference, actual native devices, remaining motion and stress scenarios, evidence of agent skill use, and adoption of the workflow in target repositories. LIFE OS is identified as the public Counter repository; source onboarding remains blocked by its independent owner-approval guard. Dedicated hosting is explicitly out of scope.
 
 
 ## Final-coverage follow-up (2026-12-04)
@@ -72,4 +72,11 @@ The operator explicitly chose GitHub distribution rather than a dedicated server
 - Added SHA-256-bound author-declared Skill application receipts. Valid records remain REVIEW; stale/invalid records FAIL; missing records NOT TESTED. Actual agent reasoning cannot be certified from a receipt.
 - Expanded opt-in scenarios to sampled motion geometry/styles, large lists, loading indicators and HTTP error states. They use explicit local fixtures and preserve advisory scope. Real compositor performance and physical gestures still need separate testing.
 - Actual CPU vision inference [47352678444](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47352678444) returned an advisory review using a pinned compact open-weight model on the synthetic demo. Expert quality and real-project review remain unverified. Optional model and Android-emulator smoke workflows do not require a permanent server.
-- Native smoke workflow targets the emulator system Settings app, not any user's application. Physical devices, real KADR/IImidge builds and LIFE OS remain external acceptance dependencies.
+- Native smoke workflow targets the emulator system Settings app, not any user's application. Physical devices and real KADR/IImidge builds remain external acceptance dependencies. LIFE OS source onboarding is separately tracked.
+
+
+## Verified GitHub-first release
+
+The extended implementation was merged into main at `6796e5961cc9c7ca033e21005322709384f3d761`. [Main CI](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354774985) passed; [36 tests and reusable audits](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222324), [actual CPU vision](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222114) and [actual Android emulator/Appium](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222079) passed before merge. The model's advisory response is not evidence of expert UI quality. The emulator verified window, PNG and hierarchy, not physical hardware or a real target app.
+
+Four public callers are merged. LIFE OS is Counter; its [source onboarding PR](https://github.com/nkuchenov-hash/Counter/pull/572) passed the Inspector audit and its generated structure map was updated from the CI artifact. An existing critical release guard blocks protected content without owner approval. Do not weaken the guard or set its approval digest; leave the onboarding PR unmerged. Private caller CI remains blocked without usable logs. Dedicated hosting is not required. Advanced tools (Lighthouse, Maestro, Storybook), physical-device certification, independent agent-usage proof and expert-grade AI acceptance remain outside verified coverage.
