@@ -241,3 +241,9 @@ The central public workflow reports aggregate rule results, not raw screenshots 
 ## Static web previews in caller repositories
 
 The reusable workflow supports `static-directory` (for example `.` or `web`) in place of `staging-url`. It serves a bounded copy of the caller checkout on the temporary runner, with no build scripts or persistent hosting. Dotfiles, symlinks and downloadable installers/archives are excluded; download links and native builds are not certified. Use a project config with the actual static routes and widths. Do not supply both a static directory and a staging URL. Pin both the workflow and engine to a reviewed revision that supports the input. Results apply to that checked-out snapshot, not an unrelated live deployment.
+
+## Skill application evidence
+
+A coding agent may record its actual decision and affected files in `ui-inspector.skill-usage.json` (schemaVersion 1, applications array). Each entry contains skill, scope, decision, skill_sha256 (the exact installed SKILL.md), and files (path/sha256 pairs from the checked-out project). Hashes must be SHA-256. The audit verifies the files and hashes, marks matching records REVIEW, stale or invalid records FAIL, and missing records NOT TESTED. A matching declaration does not prove that the agent followed the guidance. Keep sensitive decisions out of public commits. See the [fixture example](examples/skill-usage.example.json).
+
+Local opt-in scenarios additionally support `observe-motion` with a visible selector and duration_ms (200–2000) and `large-list` with an inert text-only first child and count (2–200). Motion samples capture requestAnimationFrame intervals, computed transforms, opacity and geometry; no compositor/physical-device certification is implied. List expansion checks for additional horizontal overflow and restores the fixture. These scenarios do not exercise actual backend loading or failure states.
