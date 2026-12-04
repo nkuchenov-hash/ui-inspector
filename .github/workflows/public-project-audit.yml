@@ -40,13 +40,14 @@ jobs:
         env:
           TARGET: ${{ inputs.repository }}
           OWNER: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ ! "$TARGET" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*/[a-zA-Z0-9_.-]+$ || "${TARGET%%/*}" != "$OWNER" || "${TARGET#*/}" == "." || "${TARGET#*/}" == ".." ]]; then
             echo "Select a repository owned by this account." >&2
             exit 1
           fi
-          curl --silent --show-error --fail --max-time 15 "https://api.github.com/repos/$TARGET" | jq -e '(.private == false) and (.visibility == "public")' >/dev/null
+          curl --silent --show-error --fail --retry 2 --max-time 15 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$TARGET" | jq -e '(.private == false) and (.visibility == "public")' >/dev/null
       - uses: actions/checkout@v4
         with:
           path: inspector
@@ -85,7 +86,12 @@ jobs:
         run: |
           scope=repository
           if [[ -n "$SITE_DIRECTORY" ]]; then scope=audit; fi
-          python inspector/ci_summary.py audit-report/report.json --out summary/summary.md --scope "$scope"
+          mkdir -p summary
+          if [[ -f inspector/ci_summary.py ]]; then
+            python inspector/ci_summary.py audit-report/report.json --out summary/summary.md --scope "$scope"
+          else
+            printf '# UI Inspector\n\nINCOMPLETE — target validation or checkout failed.\n' > summary/summary.md
+          fi
           cat summary/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
