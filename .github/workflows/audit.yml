@@ -18,7 +18,7 @@ on:
       engine-ref:
         description: Immutable UI Inspector engine commit SHA
         type: string
-        default: 0162905864436d842c98330fd8a3d4e105ef45ba
+        default: 9714816115244cf52174b341aa6227eb939750c1
       upload-public-evidence:
         description: Explicitly permit full evidence in public caller artifacts
         type: boolean
