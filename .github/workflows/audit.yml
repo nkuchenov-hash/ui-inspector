@@ -10,7 +10,11 @@ on:
       engine-ref:
         description: Immutable UI Inspector engine commit SHA
         type: string
-        default: 9ff0b8232b126f378b0f2cdf7163afa339a3c01d
+        default: 16c30b91b89b595c7c0f0d9b21dcf8db45229474
+      upload-public-evidence:
+        description: Explicitly permit full evidence in public caller artifacts
+        type: boolean
+        default: false
       enforce:
         description: Fail on required failures or untested required checks
         type: boolean
@@ -61,8 +65,20 @@ jobs:
           if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi
           if [[ -f inspector/browser_metrics.py ]]; then args+=(--same-origin-read-only); fi
           python inspector/inspector.py "${args[@]}"
+      - name: Write job summary
+        if: always()
+        run: |
+          python inspector/ci_summary.py audit-report/report.json --out summary/summary.md
+          cat summary/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: ui-inspector-summary
+          path: summary/summary.md
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && (github.event.repository.private == true || inputs.upload-public-evidence) }}
         with:
           name: ui-inspector-report
           path: audit-report/
