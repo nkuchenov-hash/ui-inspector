@@ -49,3 +49,31 @@ jobs:
     uses: ./.github/workflows/audit.yml
     with:
       enforce: false
+      engine-ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  public-project-audit:
+    uses: ./.github/workflows/public-project-audit.yml
+    with:
+      repository: nkuchenov-hash/ui-inspector
+      ref: main
+
+  verify-skill-catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned imports
+        run: |
+          mkdir -p catalog-verification
+          python verify_skill_catalog.py > catalog-verification/results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skill-catalog-verification
+          path: catalog-verification/results.json
+          retention-days: 30
