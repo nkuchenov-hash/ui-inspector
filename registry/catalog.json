@@ -341,16 +341,17 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "opt-in local browser text substitution",
+      "method": "opt-in local text substitution and inert list expansion",
       "pass_criterion": "No additional measured horizontal overflow in configured text-only target",
       "evidence": "Scenario screenshot and before/after geometry JSON",
       "remediation": "Test data extremes on the affected surface.",
       "tests": [
         "test_stress_and_touch_evidence",
-        "test_explicit_opt_in_and_remote_denial"
+        "test_explicit_opt_in_and_remote_denial",
+        "test_motion_samples_and_large_list"
       ],
-      "version": 2,
-      "status": "partial: text states implemented; loading/error/data injection pending",
+      "version": 3,
+      "status": "partial: text states and large-list expansion implemented; loading/error pending",
       "applicability": [
         "web"
       ]
@@ -511,15 +512,16 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "requestAnimationFrame sampling during opt-in swipe",
+      "method": "bounded Chromium rAF samples during swipe or observed motion",
       "pass_criterion": "Manual review of scoped frame intervals; no automatic motion verdict",
       "evidence": "Scenario trace with measured callback intervals",
       "remediation": "Record motion under normal and reduced-motion preferences.",
       "tests": [
-        "test_stress_and_touch_evidence"
+        "test_stress_and_touch_evidence",
+        "test_motion_samples_and_large_list"
       ],
-      "version": 2,
-      "status": "partial: frame callbacks measured; compositor and motion quality pending",
+      "version": 3,
+      "status": "partial: frame callbacks and scoped element geometry/style samples; compositor and motion quality pending",
       "applicability": [
         "web"
       ]
@@ -530,13 +532,15 @@
       "source": "emil",
       "category": "technical",
       "severity": "advisory",
-      "method": "workflow telemetry",
-      "pass_criterion": "Trusted execution event identifies skill version and work scope",
-      "evidence": "Verified workflow events",
+      "method": "validate declared skill application and SHA-256 of exact checked-out skill and evidence files",
+      "pass_criterion": "Matching declarations remain REVIEW; missing receipts NOT TESTED; stale or malformed receipts FAIL",
+      "evidence": "ui-inspector.skill-usage.json",
       "remediation": "Collect activation records from the development tool.",
-      "tests": [],
-      "version": 1,
-      "status": "planned/manual",
+      "tests": [
+        "test_receipt_is_review_not_pass_and_detects_stale_files"
+      ],
+      "version": 2,
+      "status": "partial: hash-bound application receipts checked; actual reasoning not independently attested",
       "applicability": [
         "any"
       ]
