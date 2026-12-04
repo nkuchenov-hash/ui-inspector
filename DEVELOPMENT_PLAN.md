@@ -8,18 +8,18 @@ passed on this exact revision. Preserve reusable CLI, report paths, and approved
 |---|---|---|---|
 | 1. Repository audit | Complete | GitHub read access | Inventory refs, review code and CI, reproduce 12 baseline tests |
 | 2. Core | Verified in local tests | 1 | Missing evidence and untested required checks block release, existing report consumers work |
-| 3. Skills Manager | Pinned fetch/import and hash-approved install/update; usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
+| 3. Skills Manager | All 23 pinned package imports verified; hash-approved install/update; actual usage evidence pending | 2 | Pinned, licensed import and reviewed installation/update, inventory collisions, verified usage evidence |
 | 4. Knowledge sources | Core references and licenses recorded; review depth varies | 3 | Source versions and licenses are documented, applicable rules run or appear as review criteria |
 | 5. Rules | Versioned built-in registry; custom rules use project config | 2, 4 | Versioned metadata and evidence fields, objective rules and scoped preferences, coverage validated |
 | 6. Test engine | Chromium, axe, layout shift, baselines, extra profiles; local text and touch scenarios verified by CI | 2, 5 | Playwright and axe, scoped screenshots and baselines, motion and stress scenarios, physical and native passes recorded separately |
 | 7. AI reviewer | CLI and local panel flow verified against HTTP fixture; real model validation pending | 4–6 | Real screenshots and selected source material, evidence-linked advice, cloud and local provider validation |
-| 8. GitHub | Live public snapshot verified; private credential and proposed PR workflow pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
+| 8. GitHub | Central manual public source/static audit and reusable workflow verified; onboarding proposal implemented; private caller pilot pending | 2, 6 | Public/private branch snapshots; commit-linked preview audits; comment/PR changes require approval; reusable CI |
 | 9. UI | All ten local sections, report filters, capture comparison, element inspection and verified local scenario action | 2–8 | Responsive navigation, project status, artifact inspector, issue filtering, interactive comparison and reruns |
 | 10. Integration tests | Core unit and browser tests pass in CI; reusable workflow verification added | 2–9 | Tests on valid and defective UI with evidence and gate assertions |
 | 11. Self-audit | 30 Chromium captures passed mandatory checks locally | 9, 10 | Audit the running panel separately from fixture tests and record remaining defects or manual checks |
 | 12. Real projects | 4 scoped public pilots completed; native, backends and LIFE OS pending | 10 | Authorized, read-only runs for LIFE OS, ИИМИДЖ, КАДР, MarketRadar, Home Twin; confirm matching targets and runtime access |
-| 13. Deployment | Private SSH-tunnel launch guide and service example prepared; host deployment pending | 8–12 | Durable private runtime, authentication, browser worker isolation, restricted networking and private artifact storage |
-| 14. Acceptance | Pending | 1–13 | Live link, health check, deployed-commit evidence and results for each module and pilot |
+| 13. Distribution | GitHub-first Actions and local optional panel; no dedicated server required | 8–12 | Default-branch manual audit and pinned reusable workflow, privacy-safe summaries and optional private evidence |
+| 14. Acceptance | GitHub-first core release candidate; full extended coverage remains open | 1–13 | Verified default branch, GitHub Actions links, integration docs, explicit remaining coverage and target-specific adoption |
 
 ## Baseline findings
 
@@ -40,8 +40,7 @@ Advisory findings and untested manual coverage remain visible.
 See [pilot results](docs/pilot-results.md) for exact coverage and observed issues.
 
 Preferences now record approved global or project-scoped decisions. Explicit local
-design contracts override matching preference checks. Publish-ready promotion,
-native device coverage and a verified private deployment remain acceptance items.
+design contracts override matching preference checks. Publish-ready promotion and native device coverage remain acceptance items; permanent hosted deployment is optional.
 
 ## Follow-up after 5bf05c7
 
@@ -51,4 +50,15 @@ Private single-user launch preparation: [deployment guide](deployment/README.md)
 
 Follow-up verification: [scenario engine CI](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47223780057), [liveness and earlier deployment preparation CI](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47224134955), [scenario panel integration CI](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47224417468). The panel now accepts explicit local-provider AI review requests, preserves the original automatic report, and stores review evidence with a screenshot hash. Real model inference and hosted worker isolation remain open; the review flow passed fixture tests in CI.
 
-AI panel integration verified: [25 tests plus authenticated self-audit and reusable workflow](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47224741728). Native Appium snapshot adapter and integration tests added. Native source and screenshot capture use a pre-existing, explicitly selected loopback session, with raw hierarchy collection opt-in; actual Android/iOS/Windows drivers, devices, app build identity and native gestures remain unverified. Native adapter CI is pending. The release gate does not treat the snapshot as a full runtime audit.
+AI panel integration verified: [25 tests plus authenticated self-audit and reusable workflow](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47224741728). Native Appium snapshot adapter and integration tests added. Native source and screenshot capture use a pre-existing, explicitly selected loopback session, with raw hierarchy collection opt-in; actual Android/iOS/Windows drivers, devices, app build identity and native gestures remain unverified. Native adapter contract tests passed in CI 47225470366 (27 tests). The release gate does not treat the snapshot as a full runtime audit.
+
+
+## GitHub-first direction (2026-12-04)
+
+The operator explicitly chose GitHub distribution rather than a dedicated server. The primary product is the repository, reusable workflow, central manual audit and local optional panel. Private or dynamic target applications may supply their own authorized preview environments, but UI Inspector itself needs no server.
+
+- All 20 Emil packages, Impeccable, UI UX Pro Max and Better Design imported from pinned revisions in [CI 47342716223](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342716223). Imports do not prove an agent has used the skills. Cue remains reference-only.
+- Two project-owned Skills are required by the Inspector's own configuration.
+- Central public Home Twin static pilot completed in [CI 47342937113](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342937113); gate BLOCK, 58 PASS, 7 FAIL, 9 REVIEW, 12 NOT TESTED. No target project files were modified.
+- Generated onboarding proposals preserve existing target instructions. A target maintainer reviews before adopting. Public summaries omit raw evidence; private caller artifacts retain it.
+- Pending extended acceptance: private target pilot, actual model inference, actual native devices, remaining motion and stress scenarios, evidence of agent skill use, and adoption of the workflow in target repositories. LIFE OS remains unidentified. Dedicated hosting is explicitly out of scope.
