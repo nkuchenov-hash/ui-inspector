@@ -39,4 +39,23 @@ class GitHubFirstTests(unittest.TestCase):
             self.assertFalse((out/".git").exists())
             self.assertFalse((out/"external").exists())
             with self.assertRaises(ValueError):copy_site(root,"..",out)
+    def test_onboarding_is_reviewable_and_does_not_modify_project(self):
+        import tempfile
+        from pathlib import Path
+        from onboard import proposal
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"repo";root.mkdir();out=Path(d)/"proposal"
+            (root/"index.html").write_text("<html>test</html>")
+            (root/"AGENTS.md").write_text("Existing instructions")
+            cfg=proposal(root,out,"a"*40)
+            self.assertEqual(cfg["platform"],"web")
+            self.assertIn("mobile-native",cfg["required_skills"])
+            self.assertEqual((root/"AGENTS.md").read_text(),"Existing instructions")
+            self.assertFalse((root/"ui-inspector.json").exists())
+            workflow=(out/".github/workflows/ui-inspector.yml").read_text()
+            self.assertIn("@"+"a"*40,workflow)
+            self.assertIn("enforce: false",workflow)
+            self.assertTrue((out/"skill-recommendations.json").is_file())
+            with self.assertRaises(ValueError):proposal(root,root/"proposal","a"*40)
+            with self.assertRaises(ValueError):proposal(root,Path(d)/"bad","main")
 if __name__=="__main__":unittest.main()
