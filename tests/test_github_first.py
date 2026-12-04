@@ -22,4 +22,21 @@ class GitHubFirstTests(unittest.TestCase):
         self.assertIn("learn-taste",packages)
         self.assertIn("animate-expo",packages)
         self.assertIn("gestures",packages)
+    def test_static_copy_does_not_serve_hidden_files_or_symlinks(self):
+        import tempfile
+        from pathlib import Path
+        from ci_static import copy_site
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"repo";root.mkdir();out=Path(d)/"site"
+            (root/"index.html").write_text("<html>test</html>")
+            (root/".env").write_text("PRIVATE")
+            (root/".git").mkdir();(root/".git/config").write_text("PRIVATE")
+            outside=Path(d)/"outside";outside.write_text("PRIVATE")
+            (root/"external").symlink_to(outside)
+            copy_site(root,".",out)
+            self.assertTrue((out/"index.html").is_file())
+            self.assertFalse((out/".env").exists())
+            self.assertFalse((out/".git").exists())
+            self.assertFalse((out/"external").exists())
+            with self.assertRaises(ValueError):copy_site(root,"..",out)
 if __name__=="__main__":unittest.main()
