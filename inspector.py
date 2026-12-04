@@ -8,6 +8,7 @@ from elements import capture_controls
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
+from skill_usage import verify as verify_skill_usage
 from scenarios import authorized, validate as validate_scenarios, run_scenarios
 
 VERSION="0.5.0-dev"
@@ -54,7 +55,7 @@ def repository(root,cfg):
             expected=cfg.get("skill_hashes",{}).get(s)
             rows.append(item("HASH."+s,"NOT TESTED" if not expected else "PASS" if expected==digest else "FAIL","SHA-256 verification",digest,severity="required" if expected else "advisory"))
         rows.append(item("AGENT."+s,"PASS" if s in agent else "REVIEW","Skill name reference; not proof of usage","AGENTS.md",severity="advisory"))
-    rows.append(item("AI.USAGE","NOT TESTED","Skill presence is not proof of usage.",severity="advisory"))
+    rows.extend(verify_skill_usage(root,cfg.get("required_skills",DEFAULTS[platform])))
     if not cfg.get("design_checks"): rows.append(item("DESIGN.TOKENS","NOT TESTED","Project-specific checks required.",severity="advisory"))
     if platform=="unknown": rows.append(item("PROFILE","NOT TESTED","Explicit platform configuration required."))
     return platform,rows
