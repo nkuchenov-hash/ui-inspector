@@ -46,7 +46,8 @@ def verify(root,required):
                 p=file["path"];expected=file["sha256"]
                 if not isinstance(expected,str) or not SHA.fullmatch(expected):raise ValueError("Invalid evidence hash")
                 if p==skill_path:raise ValueError("Application evidence must include a separate file")
-                valid=valid and digest(root,p)==expected
+                actual=digest(root,p)
+                valid=(actual==expected) and valid
             rows.append(result("AI.USAGE","REVIEW" if valid else "FAIL",
                                f"{name}: matching skill and file hashes; human/agent review required" if valid else f"{name}: receipt does not match checked-out files",
                                RECEIPT,scope,"advisory"))
