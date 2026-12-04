@@ -1,6 +1,15 @@
 # UI Inspector
 
+**GitHub-first project quality tooling. No dedicated server is required.**
+
 Repository and browser quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+
+## Use from GitHub
+
+- Open **Actions → Audit a public project → Run workflow** on the default branch. Enter an owned public repository in owner/name form, an optional ref, and optionally a static directory containing index.html (for example `.`). With no static directory, the run checks repository organization only.
+- Read the job summary and download the summary artifact. The central public workflow never uploads raw project evidence. Static browser audits use a temporary GitHub runner, with same-origin GET/HEAD networking and no project build scripts.
+- For private or dynamic projects, use the reusable workflow inside the target repository. Set an authorized commit-specific preview URL if available. Private callers retain detailed evidence in their own Actions; public callers receive only a summary unless full evidence publication is explicitly enabled.
+- Use the local panel, native adapter and optional AI provider when needed. A permanent UI Inspector host is not an acceptance requirement.
 
 ## Run locally
 
@@ -27,7 +36,7 @@ A successful check is not a full release approval. Physical-device verification,
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
 
 ## Next milestone
-Confirm self-tests in GitHub Actions; then pilot a private web repository using a real staging URL and a complete route inventory. Add reusable CI integration, project-specific design rules, accessibility and runtime coverage before release enforcement.
+Adopt the reusable workflow and reviewed design/Skills proposals in each authorized target project. Start in report-only mode; verify full route and runtime coverage before enforcement.
 
 ## Reviewed Skills manager
 
@@ -51,10 +60,12 @@ permissions:
   contents: read
 jobs:
   audit:
-    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@1be7eb097a76497a72a56de7ae38e4b354ad67c5
+    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@49b42ab4853b40e84d440d665f7ae66de50a8d6a
     with:
+      engine-ref: 49b42ab4853b40e84d440d665f7ae66de50a8d6a
       staging-url: ${{ vars.UI_STAGING_URL }}
       enforce: false
+      upload-public-evidence: false
 ```
 
 The workflow checks a running URL, not necessarily the exact commit; use a commit-specific preview URL for regression or release decisions. No native device certification or AI review is implied. Keep workflow access and report storage private for private applications.
@@ -214,3 +225,15 @@ python inspector.py /path/to/project --out reports/native-001 --appium-endpoint 
 ```
 
 Add `--include-native-hierarchy` only if you explicitly authorize saving the potentially sensitive native XML hierarchy. The report links to PNG and JSON evidence. A native snapshot does not verify physical versus simulated device identity, exact installed build, accessibility or interaction behavior. The full runtime gate remains INCOMPLETE. Supported commands are based on the [Appium WebDriver](https://appium.io/docs/en/latest/reference/api/webdriver/) and [Appium protocol](https://appium.io/docs/en/latest/reference/api/appium/) references; driver support must be verified on actual devices.
+
+## GitHub-first onboarding proposal
+
+Generate a proposed configuration and a pinned reusable workflow from a local target checkout without changing its files:
+
+```sh
+python onboard.py /path/to/target --out /path/to/proposal --engine-ref FULL_REVIEWED_UI_INSPECTOR_COMMIT_SHA
+```
+
+Review the proposal and merge it with existing files in a target pull request; do not overwrite existing AGENTS.md or DESIGN.md. The initial workflow is report-only. The full catalog is available for import; choose task-relevant packages instead of installing all packages everywhere. `python verify_skill_catalog.py` checks all 23 pinned packages, without executing any of their scripts. The Inspector itself requires its own audit and design-review Skills; presence is not proof of actual application by an agent.
+
+The central public workflow reports aggregate rule results, not raw screenshots or private code. On Home Twin at `c8437515`, the static browser audit returned BLOCK (58 PASS, 7 FAIL, 9 REVIEW, 12 NOT TESTED); the seven failures were missing root documents and default Skills, not a claim that the authenticated application was tested. [CI evidence](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342937113).
