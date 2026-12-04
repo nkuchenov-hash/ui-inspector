@@ -37,7 +37,7 @@
         ]
       },
       "skill_path": "skills",
-      "status": "20 pinned package entrypoints verified; import smoke tests pending",
+      "status": "Pinned package imports verified in GitHub Actions run 47342716223; task use requires review",
       "installable": true,
       "task_specific": [
         "ask-sonner",
@@ -67,7 +67,7 @@
         ]
       },
       "skill_path": ".agents/skills",
-      "status": "pinned package path and root license verified; import smoke test pending",
+      "status": "Pinned package imports verified in GitHub Actions run 47342716223; task use requires review",
       "installable": true
     },
     {
@@ -85,7 +85,7 @@
         ]
       },
       "skill_path": ".claude/skills",
-      "status": "pinned package path and root license verified; import smoke test pending",
+      "status": "Pinned package imports verified in GitHub Actions run 47342716223; task use requires review",
       "installable": true
     },
     {
@@ -100,7 +100,7 @@
         ]
       },
       "skill_path": "skills",
-      "status": "reviewed-reference",
+      "status": "Pinned package imports verified in GitHub Actions run 47342716223; task use requires review",
       "installable": true
     },
     {
