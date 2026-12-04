@@ -4,14 +4,18 @@ import json
 import time
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from native_audit import snapshot
 
 BASE="http://127.0.0.1:4723"
 
 def call(path,method="GET",payload=None,timeout=30):
     request=Request(BASE+path,method=method,data=json.dumps(payload).encode() if payload is not None else None,headers={"Content-Type":"application/json"})
-    with urlopen(request,timeout=timeout) as response:
-        return json.load(response)["value"]
+    try:
+        with urlopen(request,timeout=timeout) as response:
+            return json.load(response)["value"]
+    except HTTPError as error:
+        raise RuntimeError(f"Appium HTTP {error.code}: {error.read(4000).decode(errors='replace')}") from error
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--out",type=Path,required=True);a=parser.parse_args()
