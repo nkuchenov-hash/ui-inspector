@@ -43,4 +43,26 @@ class ScenarioTests(unittest.TestCase):
             self.assertGreaterEqual(len(data["frame_intervals_ms"]),5)
             self.assertTrue((path/image).is_file())
 
+    def test_motion_samples_and_large_list(self):
+        fixture="""<html lang="en"><title>Motion</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+        #moving{width:30px;height:30px;background:red;animation:move 0.8s linear infinite alternate}
+        @keyframes move{to{transform:translateX(60px)}}
+        #list{display:flex;width:100%;margin:0;padding:0;list-style:none}#list li{flex:0 0 70px}
+        </style><div id="moving"></div><ul id="list"><li>Item</li></ul></html>"""
+        cfg={"widths":[390],"routes":["/"],"scenarios":[
+            {"id":"motion","kind":"observe-motion","route":"/","selector":"#moving","duration_ms":500},
+            {"id":"list","kind":"large-list","route":"/","selector":"#list","count":20}]}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            rows=browser(None,cfg,root,fixture=fixture,allow_scenarios=True)
+            motion=next(r for r in rows if r["id"]=="WEB.MOTION")
+            self.assertEqual(motion["status"],"REVIEW",rows)
+            trace=json.loads((root/motion["evidence"].split(" | ")[0]).read_text())
+            self.assertGreater(trace["moving_frames"],0)
+            self.assertGreater(len(trace["frames"]),5)
+            stress=next(r for r in rows if r["id"]=="UX.STRESS")
+            self.assertEqual(stress["status"],"FAIL",rows)
+            trace=json.loads((root/stress["evidence"].split(" | ")[0]).read_text())
+            self.assertEqual(trace["after"]["items"],21)
+        with self.assertRaises(ValueError):validate([{"id":"invalid","kind":"large-list","route":"/","selector":"#list","count":201}])
 if __name__=="__main__":unittest.main()
