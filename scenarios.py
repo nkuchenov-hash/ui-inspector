@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 from audit_results import result
 
 RULES = {"long-text": "UX.STRESS", "empty-text": "UX.STRESS",
-         "touch-scroll": "WEB.GESTURES"}
+         "touch-scroll": "WEB.GESTURES", "observe-motion": "WEB.MOTION", "large-list": "UX.STRESS"}
 LOCAL = {"127.0.0.1", "::1", "localhost"}
 
 def validate(config):
@@ -25,6 +25,12 @@ def validate(config):
                 raise ValueError("Scenario needs a bounded selector and exact route")
         if s["kind"]=="long-text" and (not isinstance(s.get("text"),str) or not 1<=len(s["text"])<=2000):
             raise ValueError("long-text needs an explicit text of 1–2000 characters")
+        if s["kind"]=="large-list":
+            count=s.get("count",50)
+            if type(count) is not int or not 2<=count<=200:raise ValueError("Invalid list count")
+        if s["kind"]=="observe-motion":
+            ms=s.get("duration_ms",800)
+            if type(ms) is not int or not 200<=ms<=2000:raise ValueError("Invalid observation duration")
         if s["kind"]=="touch-scroll":
             if s.get("axis","y") not in ("x","y"):raise ValueError("Invalid scroll axis")
             n=s.get("minimum_scroll",30)
@@ -119,6 +125,59 @@ def touch_scroll(page,scenario,scope,out,stem,mobile):
                        ref,scope,"advisory"))
     return rows
 
+def observe_motion(page,scenario,scope,out,stem):
+    loc=page.locator(scenario["selector"])
+    if loc.count()!=1 or not loc.is_visible():
+        return [result("WEB.MOTION","NOT TESTED","Exactly one visible motion target required",scope=scope,severity="advisory")]
+    data=loc.evaluate("""(e,ms)=>new Promise(resolve=>{
+      const frames=[];let start=null;
+      function tick(t){
+        if(start===null)start=t;
+        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+        const active=e.getAnimations().filter(a=>a.playState==='running');
+        frames.push({t:Math.round((t-start)*100)/100,x:r.x,y:r.y,width:r.width,height:r.height,opacity:s.opacity,transform:s.transform,active:active.length});
+        if(t-start<ms&&frames.length<240)requestAnimationFrame(tick);
+        else resolve({frames,reduced_motion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+      }
+      requestAnimationFrame(tick);
+    })""",scenario.get("duration_ms",800))
+    frames=data["frames"]
+    data["kind"]="observe-motion"
+    data["frame_intervals_ms"]=[round(b["t"]-a["t"],2) for a,b in zip(frames,frames[1:])]
+    data["moving_frames"]=sum(any(abs(a[k]-b[k])>0.1 for k in ("x","y","width","height")) or a["transform"]!=b["transform"] for a,b in zip(frames,frames[1:]))
+    data["note"]="Computed-style/geometry sampling; not compositor presentation or physical-device performance."
+    ref=evidence(out,stem,scenario,data,page)
+    active=any(f["active"] for f in frames) or data["moving_frames"]>0
+    return [result("WEB.MOTION","REVIEW" if active else "NOT TESTED",
+                   f"Observed {len(frames)} frame samples; {data['moving_frames']} moving intervals; reduced motion={data['reduced_motion']}. Manual motion review required." if active else "No active motion observed during sample interval",
+                   ref,scope,"advisory")]
+
+def large_list(page,scenario,scope,out,stem):
+    loc=page.locator(scenario["selector"])
+    if loc.count()!=1 or not loc.is_visible():
+        return [result("UX.STRESS","NOT TESTED","Exactly one visible list container required",scope=scope,severity="advisory")]
+    count=scenario.get("count",50)
+    data=loc.evaluate("""(e,count)=>{
+      const child=e.firstElementChild;
+      if(!child || child.childElementCount || !['LI','DIV','P','SPAN'].includes(child.tagName) || child.id || child.hasAttribute('contenteditable'))return null;
+      const before={pageOverflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),elementOverflow:Math.max(0,e.scrollWidth-e.clientWidth),items:e.childElementCount};
+      const clones=[];
+      for(let i=0;i<count;i++){
+        const n=document.createElement(child.tagName);
+        n.className=child.className;n.textContent=child.textContent;
+        e.appendChild(n);clones.push(n);
+      }
+      window.__inspectorRemoveList=()=>clones.forEach(n=>n.remove());
+      return {before,after:{pageOverflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth),elementOverflow:Math.max(0,e.scrollWidth-e.clientWidth),items:e.childElementCount}};
+    }""",count)
+    if data is None:return [result("UX.STRESS","NOT TESTED","List must start with an inert text-only child",scope=scope,severity="advisory")]
+    try:
+        data["kind"]="large-list";data["added"]=count
+        ref=evidence(out,stem,scenario,data,page)
+        bad=any(data["after"][k]>max(1,data["before"][k]) for k in ("pageOverflow","elementOverflow"))
+        return [result("UX.STRESS","FAIL" if bad else "PASS","Additional horizontal overflow after list expansion" if bad else "No additional horizontal overflow after list expansion",ref,scope,"advisory")]
+    finally:page.evaluate("() => window.__inspectorRemoveList()")
+
 def run_scenarios(page,scenarios,route,scope,out,stem,mobile):
     rows=[]
     for s in scenarios:
@@ -126,7 +185,10 @@ def run_scenarios(page,scenarios,route,scope,out,stem,mobile):
         if s["kind"]=="touch-scroll" and not mobile:continue
         label=scope+" / "+s["id"]
         try:
-            rows.extend(touch_scroll(page,s,label,out,stem,mobile) if s["kind"]=="touch-scroll" else text_stress(page,s,label,out,stem))
+            if s["kind"]=="touch-scroll":rows.extend(touch_scroll(page,s,label,out,stem,mobile))
+            elif s["kind"]=="observe-motion":rows.extend(observe_motion(page,s,label,out,stem))
+            elif s["kind"]=="large-list":rows.extend(large_list(page,s,label,out,stem))
+            else:rows.extend(text_stress(page,s,label,out,stem))
         except Exception as exc:
             rows.append(result(RULES[s["kind"]],"NOT TESTED",f"Scenario failed to execute: {type(exc).__name__}",scope=label,severity="advisory"))
     return rows
