@@ -9,7 +9,7 @@ from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
 from skill_usage import verify as verify_skill_usage
-from scenarios import authorized, validate as validate_scenarios, run_scenarios
+from scenarios import authorized, validate as validate_scenarios, run_scenarios, run_network_scenarios
 
 VERSION="0.5.0-dev"
 EMULATION = {
@@ -198,6 +198,7 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         rows.append(item("MOB-001","NOT TESTED" if not d["controls"] else "REVIEW" if d["small"] else "PASS",f"Controls below 44x44 CSS px: {len(d['small'])}",pic+" | "+json.dumps(d["small"],ensure_ascii=False),scope,"advisory"))
                         rows.append(item("WEB.INPUTS","REVIEW" if d["inputs"] else "PASS",f"Visible inputs below 16px: {len(d['inputs'])}",pic+" | "+json.dumps(d["inputs"],ensure_ascii=False),scope,"advisory"))
                     if scenarios:
+                        rows.extend(run_network_scenarios(ctx,base,scenarios,route,scope,out,stem))
                         ctx.unroute_all(behavior="wait")
                         ctx.route("**/*", lambda route: route.abort())
                         ctx.set_offline(True)
