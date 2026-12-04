@@ -65,4 +65,27 @@ class ScenarioTests(unittest.TestCase):
             trace=json.loads((root/stress["evidence"].split(" | ")[0]).read_text())
             self.assertEqual(trace["after"]["items"],21)
         with self.assertRaises(ValueError):validate([{"id":"invalid","kind":"large-list","route":"/","selector":"#list","count":201}])
+    def test_real_local_loading_and_error_states(self):
+        from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+        from threading import Thread
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self,*args):pass
+            def do_GET(self):
+                if self.path=="/data":
+                    body=b'{"ok":true}';kind="application/json"
+                else:
+                    body=b"""<html lang="en"><title>State</title><meta name="viewport" content="width=device-width,initial-scale=1"><p id="loading">Loading</p><p id="error" hidden>Error</p><script>fetch('/data').then(r=>{if(!r.ok)throw Error('http');document.querySelector('#loading').hidden=true}).catch(()=>{document.querySelector('#loading').hidden=true;document.querySelector('#error').hidden=false})</script></html>""";kind="text/html"
+                self.send_response(200);self.send_header("Content-Type",kind);self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+        with tempfile.TemporaryDirectory() as d, ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+            thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                cfg={"widths":[390],"routes":["/"],"scenarios":[
+                    {"id":"loading","kind":"loading-state","route":"/","request_path":"/data","selector":"#loading","timeout_ms":1500},
+                    {"id":"error","kind":"error-state","route":"/","request_path":"/data","selector":"#error","timeout_ms":1500},
+                    {"id":"missing","kind":"error-state","route":"/","request_path":"/data","selector":"#missing","timeout_ms":500}]}
+                rows=browser(f"http://127.0.0.1:{server.server_port}",cfg,Path(d),allow_scenarios=True)
+                checks={r["scope"].split(" / ")[-1]:r["status"] for r in rows if r["id"]=="UX.STRESS"}
+                self.assertEqual(checks,{"loading":"PASS","error":"PASS","missing":"FAIL"},rows)
+            finally:server.shutdown();thread.join()
+        with self.assertRaises(ValueError):validate([{"id":"unsafe","kind":"error-state","route":"/","request_path":"//external.example","selector":"#error"}])
 if __name__=="__main__":unittest.main()
