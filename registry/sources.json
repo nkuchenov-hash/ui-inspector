@@ -9,21 +9,48 @@
       "license_path": "LICENSE",
       "profiles": {
         "web": [
+          "animation-vocabulary",
+          "pick-ui-library",
+          "prototype",
+          "ask-emil",
+          "emil-design-eng",
+          "animate",
+          "choreograph",
+          "apple-design",
+          "gestures",
           "mobile-native",
+          "animation-performance",
           "break-ui",
           "fix-layout-shift",
           "review-animations",
-          "emil-design-eng",
-          "animation-performance"
+          "find-animation-opportunities",
+          "improve-animations",
+          "remove-animations",
+          "ask-sonner",
+          "learn-taste"
         ],
         "expo": [
           "animate-expo",
-          "break-ui"
+          "break-ui",
+          "learn-taste",
+          "prototype"
         ]
       },
       "skill_path": "skills",
-      "status": "reviewed-reference",
-      "installable": true
+      "status": "20 pinned package entrypoints verified; import smoke tests pending",
+      "installable": true,
+      "task_specific": [
+        "ask-sonner",
+        "pick-ui-library",
+        "prototype",
+        "ask-emil",
+        "animation-vocabulary",
+        "animate",
+        "choreograph",
+        "find-animation-opportunities",
+        "improve-animations",
+        "remove-animations"
+      ]
     },
     {
       "id": "impeccable",
@@ -34,11 +61,14 @@
       "profiles": {
         "web": [
           "impeccable"
+        ],
+        "expo": [
+          "impeccable"
         ]
       },
       "skill_path": ".agents/skills",
-      "status": "reviewed-reference",
-      "installable": false
+      "status": "pinned package path and root license verified; import smoke test pending",
+      "installable": true
     },
     {
       "id": "ui-ux-pro-max",
@@ -49,11 +79,14 @@
       "profiles": {
         "web": [
           "ui-ux-pro-max"
+        ],
+        "expo": [
+          "ui-ux-pro-max"
         ]
       },
       "skill_path": ".claude/skills",
-      "status": "reviewed-reference",
-      "installable": false
+      "status": "pinned package path and root license verified; import smoke test pending",
+      "installable": true
     },
     {
       "id": "better-design",
