@@ -1,0 +1,15 @@
+[Unit]
+Description=UI Inspector private loopback panel
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/apps/ui-inspector
+ExecStart=%h/apps/ui-inspector/.venv/bin/python app.py --no-open --home %h/.ui-inspector --port 8765
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

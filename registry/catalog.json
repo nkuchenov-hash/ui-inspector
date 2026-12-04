@@ -1,138 +1,736 @@
 {
-  "version": 1,
-  "sources": [
+  "version": 2,
+  "rules": [
     {
-      "id": "emil",
-      "url": "https://github.com/emilkowalski/skills",
-      "status": "catalog-reviewed",
-      "skills": [
-        "animation-vocabulary",
-        "pick-ui-library",
-        "prototype",
-        "ask-emil",
-        "emil-design-eng",
-        "animate",
-        "choreograph",
-        "apple-design",
-        "gestures",
-        "mobile-native",
-        "animation-performance",
-        "break-ui",
-        "fix-layout-shift",
-        "review-animations",
-        "find-animation-opportunities",
-        "improve-animations",
-        "remove-animations",
-        "animate-expo",
-        "ask-sonner",
-        "learn-taste"
+      "id": "REPO.*",
+      "description": "Required project documentation exists",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "repository",
+      "pass_criterion": "Nonempty file",
+      "evidence": "Repository-relative path",
+      "remediation": "Document the project’s design and agent conventions.",
+      "tests": [
+        "test_missing_and_present"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
       ]
     },
     {
-      "id": "cue-design",
-      "url": "https://vibe-cat.ru/materials/cue-design/",
-      "status": "unverified-source-inaccessible"
+      "id": "SKILL.*",
+      "description": "Required skill is installed",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "repository",
+      "pass_criterion": "Nonempty SKILL.md",
+      "evidence": "Repository-relative path",
+      "remediation": "Install the reviewed version of the required skill.",
+      "tests": [
+        "test_missing_and_present"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "impeccable",
-      "url": "https://impeccable.style/",
-      "status": "candidate"
+      "id": "HASH.*",
+      "description": "Installed skill matches the declared digest",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "repository",
+      "pass_criterion": "Pinned SHA-256 matches",
+      "evidence": "Measured SHA-256",
+      "remediation": "Review unexpected changes before updating the approved digest.",
+      "tests": [
+        "test_missing_and_present"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "ui-ux-pro-max",
-      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "status": "candidate"
+      "id": "AGENT.*",
+      "description": "Agent instructions reference the skill",
+      "source": "project",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "repository",
+      "pass_criterion": "Matching reference",
+      "evidence": "AGENTS.md",
+      "remediation": "Document when to activate the skill.",
+      "tests": [
+        "test_missing_and_present"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "better-design-moddingflow",
-      "url": "https://github.com/Moddingflow/better-design",
-      "status": "candidate"
-    }
-  ],
-  "rules": [
+      "id": "A11Y.AXE",
+      "description": "Automated WCAG accessibility checks",
+      "source": "wcag",
+      "category": "technical",
+      "severity": "critical",
+      "method": "axe-core",
+      "pass_criterion": "Applicable automated rules pass without unresolved cases",
+      "evidence": "Axe report with rule IDs and element targets",
+      "remediation": "Follow the rule-specific remediation in the evidence.",
+      "tests": [
+        "test_axe_detects_unnamed_button"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "A11Y.FULL",
+      "description": "Keyboard and assistive-technology coverage",
+      "source": "wcag",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "manual",
+      "pass_criterion": "Project’s manual checklist completed",
+      "evidence": "Manual test report",
+      "remediation": "Verify keyboard and assistive-technology behavior.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
     {
       "id": "MOB-001",
-      "title": "touch targets",
-      "method": "browser",
-      "status": "implemented-heuristic-unverified-ci",
-      "source": "emil"
+      "description": "Mobile touch target dimensions",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "Measured controls meet the suggested 44 CSS px heuristic",
+      "evidence": "Screenshot and target dimensions",
+      "remediation": "Allow room for a comfortable tap or review an applicable exception.",
+      "tests": [
+        "test_browser_detects_overflow"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     },
     {
       "id": "MOB-002",
-      "title": "horizontal overflow",
-      "method": "browser",
-      "status": "implemented-unverified-ci",
-      "source": "emil"
+      "description": "Horizontal page overflow",
+      "source": "emil",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Document scroll width does not exceed layout viewport by more than 1 CSS px",
+      "evidence": "Screenshot and overflow width",
+      "remediation": "Find overflowing content and contain wide layouts locally.",
+      "tests": [
+        "test_browser_detects_overflow"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "MOB-003",
-      "title": "sticky hover",
-      "method": "browser-device",
-      "status": "planned",
-      "source": "emil"
+      "id": "WEB.INPUTS",
+      "description": "Mobile input font size",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "Visible text controls use text at least 16 CSS px",
+      "evidence": "Screenshot and element measurements",
+      "remediation": "Check focus zoom on physical iOS devices.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "MOB-004",
-      "title": "input focus zoom",
+      "id": "WEB.HTTP",
+      "description": "Runtime URL loads",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Final HTTP response is successful",
+      "evidence": "HTTP status and screenshot",
+      "remediation": "Restore the expected preview route.",
+      "tests": [
+        "test_live_http_report"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.IMAGES",
+      "description": "Visible images decode",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "No failed complete images visible",
+      "evidence": "Screenshot and count",
+      "remediation": "Repair broken assets or supply fallback UI.",
+      "tests": [
+        "test_live_http_report"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.JS",
+      "description": "No uncaught exceptions during capture",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "No uncaught page errors observed",
+      "evidence": "Browser report and screenshot",
+      "remediation": "Investigate the exception in the browser console.",
+      "tests": [
+        "test_live_http_report"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "VIS-001",
+      "description": "Approved visual baseline comparison",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "pixel comparison",
+      "pass_criterion": "Changed pixels within project tolerance",
+      "evidence": "Current capture and difference image",
+      "remediation": "Investigate changes and approve intentional changes as a new baseline.",
+      "tests": [
+        "test_browser_visual_regression"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "DESIGN.TOKENS",
+      "description": "Project-defined computed style",
+      "source": "better-design",
+      "category": "preference",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "All matching elements use approved values",
+      "evidence": "Selector, observed values and capture",
+      "remediation": "Use the documented design token or review the contract.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.CLS",
+      "description": "Unexpected layout shifts during capture",
+      "source": "web-vitals",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "Largest observed shift window at or below 0.1",
+      "evidence": "Timestamped layout-shift metrics",
+      "remediation": "Reserve layout space for asynchronously loaded content.",
+      "tests": [
+        "test_layout_shift_bursts"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "UX.HIERARCHY",
+      "description": "Evaluate action hierarchy and visual noise",
+      "source": "impeccable",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "expert review",
+      "pass_criterion": "Priority action and status remain easy to find",
+      "evidence": "Screenshot and reviewer observation",
+      "remediation": "Clarify primary actions by reducing ornamental competition.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "UX.SYSTEM",
+      "description": "Evaluate project-specific design consistency",
+      "source": "ui-ux-pro-max",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "expert review",
+      "pass_criterion": "Review references the target project design contract",
+      "evidence": "Screen, components and design contract",
+      "remediation": "Reuse the project’s tokens and component roles.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "UX.REFERENCE",
+      "description": "Review reference fit for task and screen",
+      "source": "cue-design",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "expert review",
+      "pass_criterion": "An approved reference supports the actual interaction",
+      "evidence": "Reference link and screenshot",
+      "remediation": "Confirm the reference against the screen’s purpose.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "UX.STRESS",
+      "description": "Review realistic edge states",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "opt-in local browser text substitution",
+      "pass_criterion": "No additional measured horizontal overflow in configured text-only target",
+      "evidence": "Scenario screenshot and before/after geometry JSON",
+      "remediation": "Test data extremes on the affected surface.",
+      "tests": [
+        "test_stress_and_touch_evidence",
+        "test_explicit_opt_in_and_remote_denial"
+      ],
+      "version": 2,
+      "status": "partial: text states implemented; loading/error/data injection pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "PROFILE",
+      "description": "Target platform identified",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "repository",
+      "pass_criterion": "Known project platform",
+      "evidence": "Manifest evidence",
+      "remediation": "Declare the expected platform when detection is inconclusive.",
+      "tests": [
+        "test_no_runtime_is_incomplete"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
+    },
+    {
+      "id": "WEB.RUN",
+      "description": "Browser runtime available",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Authorized URL and browser session available",
+      "evidence": "Navigation result or launch error",
+      "remediation": "Supply a running staging URL and installed browser.",
+      "tests": [
+        "test_no_runtime_is_incomplete"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.COVERAGE",
+      "description": "Explicit route and viewport coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "configuration",
+      "pass_criterion": "Nonempty route and viewport inventories",
+      "evidence": "Configured routes and widths",
+      "remediation": "Define the required screen matrix.",
+      "tests": [
+        "test_empty_coverage_never_passes"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.MOBILE",
+      "description": "Mobile browser coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "configuration",
+      "pass_criterion": "A mobile viewport is included",
+      "evidence": "Viewport matrix",
+      "remediation": "Include a supported mobile browser profile.",
+      "tests": [
+        "test_browser_profiles_apply_actual_media_settings"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.SCREEN",
+      "description": "Capture completed",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Browser completed all capture steps",
+      "evidence": "Capture or browser error",
+      "remediation": "Investigate failed navigation or browser operations.",
+      "tests": [
+        "test_live_http_report"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.VIEWPORT",
+      "description": "Mobile viewport constrains CSS layout",
+      "source": "emil",
+      "category": "technical",
+      "severity": "required",
+      "method": "playwright",
+      "pass_criterion": "Viewport metadata sets width=device-width",
+      "evidence": "Captured document metadata and screenshot",
+      "remediation": "Declare the mobile CSS viewport.",
+      "tests": [
+        "test_browser_detects_overflow"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "WEB.DEVICE",
+      "description": "Physical-device browser coverage",
+      "source": "emil",
+      "category": "technical",
+      "severity": "advisory",
       "method": "device",
-      "status": "planned",
-      "source": "emil"
+      "pass_criterion": "Required devices completed the scenarios",
+      "evidence": "Device and OS information with scenario results",
+      "remediation": "Run the same scenarios on a supported physical device.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "MOB-005",
-      "title": "viewport height",
-      "method": "static-browser",
-      "status": "planned",
-      "source": "emil"
+      "id": "WEB.GESTURES",
+      "description": "Gesture scenario coverage",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "opt-in Chromium CDP touch-scroll emulation",
+      "pass_criterion": "Configured scroll target moves by at least the minimum expected distance",
+      "evidence": "Scenario screenshot and scroll delta JSON",
+      "remediation": "Run project-defined touch workflows.",
+      "tests": [
+        "test_stress_and_touch_evidence"
+      ],
+      "version": 2,
+      "status": "partial: scroll emulation implemented; physical gestures pending",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "MOB-006",
-      "title": "safe area",
-      "method": "device",
-      "status": "planned",
-      "source": "emil"
+      "id": "WEB.MOTION",
+      "description": "Animation scenario coverage",
+      "source": "emil",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "requestAnimationFrame sampling during opt-in swipe",
+      "pass_criterion": "Manual review of scoped frame intervals; no automatic motion verdict",
+      "evidence": "Scenario trace with measured callback intervals",
+      "remediation": "Record motion under normal and reduced-motion preferences.",
+      "tests": [
+        "test_stress_and_touch_evidence"
+      ],
+      "version": 2,
+      "status": "partial: frame callbacks measured; compositor and motion quality pending",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "MOT-001",
-      "title": "unnecessary motion",
-      "method": "ai-review",
-      "status": "planned",
-      "source": "emil"
+      "id": "AI.USAGE",
+      "description": "Skill activation evidenced by the development workflow",
+      "source": "emil",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "workflow telemetry",
+      "pass_criterion": "Trusted execution event identifies skill version and work scope",
+      "evidence": "Verified workflow events",
+      "remediation": "Collect activation records from the development tool.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "MOT-002",
-      "title": "interruptible motion",
-      "method": "scenario",
-      "status": "planned",
-      "source": "emil"
+      "id": "SKILL.DUPLICATE",
+      "description": "Duplicate skill names need review",
+      "source": "project",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "repository",
+      "pass_criterion": "No unresolved skill name collision",
+      "evidence": "Tracked skill paths",
+      "remediation": "Resolve naming and activation scope.",
+      "tests": [],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "MOT-003",
-      "title": "dropped frames",
-      "method": "trace",
-      "status": "planned",
-      "source": "emil"
+      "id": "RUNTIME",
+      "description": "Runtime adapter coverage",
+      "source": "project",
+      "category": "technical",
+      "severity": "required",
+      "method": "platform adapter",
+      "pass_criterion": "Required platform runtime checks completed",
+      "evidence": "Platform-specific evidence",
+      "remediation": "Run the required native or desktop adapter.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "any"
+      ]
     },
     {
-      "id": "DSG-001",
-      "title": "typography tokens",
-      "method": "static-browser",
-      "status": "planned",
-      "source": "project-design-system"
+      "id": "A11Y.TITLE",
+      "description": "Document title preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "DSG-002",
-      "title": "design tokens",
-      "method": "static-browser",
-      "status": "planned",
-      "source": "project-design-system"
+      "id": "A11Y.LANG",
+      "description": "Document language preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     },
     {
-      "id": "DSG-003",
-      "title": "visual hierarchy",
-      "method": "ai-review",
-      "status": "planned",
-      "source": "project-design-system"
+      "id": "A11Y.NAME",
+      "description": "Control names preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "A11Y.ALT",
+      "description": "Rendered image alt attribute preflight",
+      "source": "wcag",
+      "category": "expert",
+      "severity": "advisory",
+      "method": "playwright",
+      "pass_criterion": "No issue from the preliminary DOM check",
+      "evidence": "Screenshot and preflight measurement",
+      "remediation": "Review the associated axe findings and manual checks.",
+      "tests": [
+        "test_design_contract_and_accessibility"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "NATIVE.CAPTURE",
+      "description": "Read screenshot from native Appium context",
+      "source": "appium",
+      "category": "technical",
+      "severity": "required",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Native context confirmed and PNG validated",
+      "evidence": "PNG and context metadata",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.WINDOW",
+      "description": "Collect native window geometry",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Finite nonzero dimensions reported by driver",
+      "evidence": "Window rectangle JSON",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.HIERARCHY",
+      "description": "Read opted-in native UI hierarchy",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Parseable XML from native context",
+      "evidence": "Private XML hierarchy JSON",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [
+        "test_native_snapshot_report_and_gate",
+        "test_endpoint_and_session_boundary"
+      ],
+      "version": 1,
+      "status": "implemented adapter; actual devices pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
+    },
+    {
+      "id": "NATIVE.DEVICE",
+      "description": "Verify physical device and build identity",
+      "source": "appium",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "read-only existing Appium session",
+      "pass_criterion": "Independent device and installed build evidence",
+      "evidence": "Device and build provenance",
+      "remediation": "Use a trusted configured driver and explicitly selected test application session; verify device and build separately.",
+      "tests": [],
+      "version": 1,
+      "status": "planned/manual",
+      "applicability": [
+        "native",
+        "expo"
+      ]
     }
   ]
 }

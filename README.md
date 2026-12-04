@@ -1,10 +1,20 @@
-# UI Inspector v0.4.0
+# UI Inspector
 
-Independent, read-only repository and browser quality auditor. The current version includes a CLI, HTML and JSON reports, local project registry and a loopback-only browser control panel. It is not a hosted multi-user service.
+**GitHub-first project quality tooling. No dedicated server is required.**
+
+Repository and browser quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+
+## Use from GitHub
+
+- Open **Actions → Audit a public project → Run workflow** on the default branch. Enter an owned public repository in owner/name form, an optional ref, and optionally a static directory containing index.html (for example `.`). With no static directory, the run checks repository organization only.
+- Read the job summary and download the summary artifact. The central public workflow never uploads raw project evidence. Static browser audits use a temporary GitHub runner, with same-origin GET/HEAD networking and no project build scripts.
+- For private or dynamic projects, use the reusable workflow inside the target repository. Set an authorized commit-specific preview URL if available. Private callers retain detailed evidence in their own Actions; public callers receive only a summary unless full evidence publication is explicitly enabled.
+- Use the local panel, native adapter and optional AI provider when needed. A permanent UI Inspector host is not an acceptance requirement.
 
 ## Run locally
 
 ```sh
+npm ci --ignore-scripts
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 python -m unittest discover -s tests -v
@@ -20,13 +30,13 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical devices, native adapters, authenticated flows, exhaustive route discovery, gestures, motion tracing, design-token compliance, semantic AI review, automatic upstream skill retrieval and hosted centralized dashboards are not implemented. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
 
 ## Next milestone
-Confirm self-tests in GitHub Actions; then pilot a private web repository using a real staging URL and a complete route inventory. Add reusable CI integration, project-specific design rules, accessibility and runtime coverage before release enforcement.
+Adopt the reusable workflow and reviewed design/Skills proposals in each authorized target project. Start in report-only mode; verify full route and runtime coverage before enforcement.
 
 ## Reviewed Skills manager
 
@@ -37,7 +47,7 @@ python skills_manager.py /path/to/project --source /path/to/reviewed/skills
 python skills_manager.py /path/to/project --source /path/to/reviewed/skills --apply --approved /path/to/approved.json
 ```
 
-The first command reports recommended packages, absent packages and differences with full tree hashes. The approved JSON must map each new package name to its reviewed source digest. Existing differing packages are never overwritten automatically. This does not prove that the agent actually used the skill.
+The first command reports recommended packages, absent packages and differences with full tree hashes. The approved JSON maps each new package name to its reviewed source digest. To replace one installed version, select `--update SKILL` and provide an approval entry with both `installed` and `replacement` tree hashes. This does not prove that the agent actually used the skill.
 
 ## Connect another GitHub repository
 
@@ -50,10 +60,12 @@ permissions:
   contents: read
 jobs:
   audit:
-    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@1be7eb097a76497a72a56de7ae38e4b354ad67c5
+    uses: nkuchenov-hash/ui-inspector/.github/workflows/audit.yml@49b42ab4853b40e84d440d665f7ae66de50a8d6a
     with:
+      engine-ref: 49b42ab4853b40e84d440d665f7ae66de50a8d6a
       staging-url: ${{ vars.UI_STAGING_URL }}
       enforce: false
+      upload-public-evidence: false
 ```
 
 The workflow checks a running URL, not necessarily the exact commit; use a commit-specific preview URL for regression or release decisions. No native device certification or AI review is implied. Keep workflow access and report storage private for private applications.
@@ -74,7 +86,7 @@ python projects.py audit example
 python projects.py dashboard --open
 ```
 
-The panel does not clone remote repositories or run project build scripts. Start the project separately; GitHub reusable audit workflow remains a separate integration path.
+The panel can snapshot a GitHub branch. Start the target separately and connect its authorized preview URL. The reusable GitHub workflow provides a CI integration path.
 
 ## Visual regression
 
@@ -96,6 +108,132 @@ Add `design_checks` to the project configuration, e.g.:
 {"design_checks":[{"id":"DSG-PRIMARY-FONT","selector":".primary","property":"font-size","expected":"16px"}]}
 ```
 
-Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. Current accessibility checks are preliminary heuristics, not a full WCAG audit.
+Values are browser computed CSS values; an expected list allows multiple values. A selector with no matching elements is NOT TESTED. axe-core verifies applicable automated rules. Manual WCAG and assistive-technology coverage remains separate.
 
 CI also produces a synthetic UI audit report as an Actions artifact. Its deliberately defective demo is not a real project audit.
+
+
+## Development branch
+
+See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for acceptance and gaps,
+[DESIGN.md](DESIGN.md) for the panel contract,
+[knowledge sources](docs/knowledge-sources.md) for provenance, and
+[pilot results](docs/pilot-results.md) for the sampled applications.
+
+Install the accessibility engine before running browser audits:
+
+```sh
+npm ci --ignore-scripts
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+python self_audit.py reports/self
+python app.py
+```
+
+The program prints the authenticated loopback launch link. Choose Projects to
+register a GitHub repository and optional branch or local checkout. Private
+GitHub checkouts use the operator’s existing Git credential helper.
+The CLI alternative is:
+
+```sh
+python projects.py connect-github example owner/repo --branch main --url https://staging.example
+python projects.py audit example
+```
+
+An audit report records source commit, gate blockers and scoped evidence. To require
+additional checks, set `"release_gate": {"required_rules": ["VIS-001", "WEB.CLS"]}`.
+Absent required results block the gate. Browser audits include pinned axe-core.
+Chromium emulation and automated accessibility results have separate manual coverage
+entries. The `--same-origin-read-only` CLI option allows same-origin HTTP GET/HEAD and blocks redirects,
+web sockets and service workers. Infrastructure-level isolation is required for a hosted worker.
+
+Browse the Skills catalog or import reviewed packages from pinned commits in a local
+upstream checkout. The command keeps license and digest metadata with the version:
+
+```sh
+python skill_catalog.py --platform web
+python skill_catalog.py --fetch-package emil break-ui
+python skill_catalog.py --import-package emil break-ui /path/to/emil/skills
+```
+
+Run the manual AI review adapter against a successful capture and an
+OpenAI-compatible vision inference endpoint:
+
+```sh
+python ai_review.py reports/run-001 screen-0-390.png --endpoint http://127.0.0.1:8000/v1 --model vision-model
+```
+
+Use `--context` to include a reviewed extract of a project design contract or
+source code. Remote providers require explicit `--allow-remote`; set the key via
+`UI_INSPECTOR_REVIEW_KEY`. AI observations are advisory and do not change gate decisions.
+
+### Approved design preferences
+
+Record a user-approved global or project-scoped decision outside the target repository:
+
+```sh
+python preferences.py decision.json --project example --approve
+```
+
+A decision contains an `id`, `description`, `reason`, and optionally a `check` with
+a CSS `selector`, `property`, and `expected` value. Applicable stored decisions
+appear as advisory computed-style checks on future project audits. A matching
+explicit project design contract takes priority. Accessibility runs independently.
+
+Optional `browser_profiles` adds named Chromium emulations to the existing
+viewport matrix: `mobile-landscape`, `mobile-dark`, `mobile-reduced-motion`
+and `desktop-dark`. These profiles exercise the corresponding browser settings.
+Reduced-motion capture does not verify how a particular interaction animates.
+
+### Exploring evidence in the panel
+
+Use Audits or History to open a report by project and source revision. Violations
+filters saved check results by status. Releases shows the latest recorded gate
+decision per project. Lab lets you select a saved screenshot, inspect visible controls
+and computed styles, and view the approved baseline and pixel differences when
+configured. All these pages use the same local authenticated session.
+
+## Local interaction scenarios (opt-in)
+
+Use a disposable unauthenticated local test app (not production data). The audit CLI requires `--scenarios`; a repository configuration alone cannot enable execution. Public and remote URLs are rejected for scenarios. During the scenario phase browser requests are blocked and the context is offline. This is not a security sandbox for hostile code.
+
+```json
+{"routes":["/"],"widths":[390],"scenarios":[{"id":"long-title","kind":"long-text","route":"/","selector":"#title","text":"An intentionally long title"},{"id":"empty-title","kind":"empty-text","route":"/","selector":"#title"},{"id":"scroll-list","kind":"touch-scroll","route":"/","selector":"#list","axis":"y","minimum_scroll":30}]}
+```
+
+```sh
+python inspector.py /path/to/project --url http://127.0.0.1:3000 --out reports/scenarios --scenarios
+```
+
+Text scenarios require a single visible text-only leaf and measure additional horizontal overflow, not full UX correctness. Swipe checks use Chromium touch emulation and measure scroll delta. Frame callback intervals are advisory lab evidence only; motion remains REVIEW rather than automatic approval. No native device certification or arbitrary script execution. Scenarios produce JSON and PNG evidence. The Projects panel also offers Run local scenarios for eligible local targets, and Lab shows screenshots and measurements. Richer loading/error scenarios remain pending.
+
+### Local AI review from the panel
+
+Set `UI_INSPECTOR_REVIEW_ENDPOINT` (an HTTP(S) loopback IP endpoint ending in the API version) and `UI_INSPECTOR_REVIEW_MODEL` before launching app.py. Optional `UI_INSPECTOR_REVIEW_KEY` is read from the environment, never the project configuration. Open Lab, select a successful capture, review it for sensitive information, optionally enter approved design context and choose Run local AI review.
+
+The result is stored separately alongside the selected audit, with source commit and capture SHA-256. It is not a release approval. If the image or commit no longer matches, the result is not shown as valid. The panel only permits a loopback provider; the remote CLI retains its explicit opt-in requirement. A local model or trusted local endpoint must actually be running. Provider contract tests use a fixture, not a real model.
+
+For a trusted single-user Linux host, see [private SSH-tunnel deployment](deployment/README.md). No public deployment or isolated untrusted browser worker is provided.
+
+### Native Appium evidence
+
+Use an already running, authorized Appium test session with the native application open. Set the project profile to native or expo. The adapter sends only GET requests to an explicit loopback IP endpoint. It never creates or deletes a session, taps controls, or changes the application.
+
+```sh
+python inspector.py /path/to/project --out reports/native-001 --appium-endpoint http://127.0.0.1:4723 --appium-session EXISTING_SESSION_ID
+```
+
+Add `--include-native-hierarchy` only if you explicitly authorize saving the potentially sensitive native XML hierarchy. The report links to PNG and JSON evidence. A native snapshot does not verify physical versus simulated device identity, exact installed build, accessibility or interaction behavior. The full runtime gate remains INCOMPLETE. Supported commands are based on the [Appium WebDriver](https://appium.io/docs/en/latest/reference/api/webdriver/) and [Appium protocol](https://appium.io/docs/en/latest/reference/api/appium/) references; driver support must be verified on actual devices.
+
+## GitHub-first onboarding proposal
+
+Generate a proposed configuration and a pinned reusable workflow from a local target checkout without changing its files:
+
+```sh
+python onboard.py /path/to/target --out /path/to/proposal --engine-ref FULL_REVIEWED_UI_INSPECTOR_COMMIT_SHA
+```
+
+Review the proposal and merge it with existing files in a target pull request; do not overwrite existing AGENTS.md or DESIGN.md. The initial workflow is report-only. The full catalog is available for import; choose task-relevant packages instead of installing all packages everywhere. `python verify_skill_catalog.py` checks all 23 pinned packages, without executing any of their scripts. The Inspector itself requires its own audit and design-review Skills; presence is not proof of actual application by an agent.
+
+The central public workflow reports aggregate rule results, not raw screenshots or private code. On Home Twin at `c8437515`, the static browser audit returned BLOCK (58 PASS, 7 FAIL, 9 REVIEW, 12 NOT TESTED); the seven failures were missing root documents and default Skills, not a claim that the authenticated application was tested. [CI evidence](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47342937113).

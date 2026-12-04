@@ -1,0 +1,51 @@
+"""Serve a public static site inside a GitHub runner without executing build scripts."""
+import argparse
+import json
+import shutil
+import tempfile
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from inspector import run,inside
+
+SKIP={".git","node_modules","__pycache__",".venv","reports"}
+LIMIT=100*1024*1024
+
+def copy_site(root,site,destination):
+    root=root.resolve();site=inside(root,site)
+    if not site.is_dir() or not (site/"index.html").is_file():raise ValueError("Select a static directory containing index.html")
+    total=0;count=0
+    destination.mkdir(parents=True,exist_ok=True)
+    for path in site.rglob("*"):
+        rel=path.relative_to(site)
+        if any(part.startswith(".") or part in SKIP for part in rel.parts):continue
+        if path.is_symlink():continue
+        if not path.resolve().is_relative_to(site):raise ValueError("Static asset escapes site")
+        if not path.is_file():continue
+        count+=1;total+=path.stat().st_size
+        if count>10000 or total>LIMIT:raise ValueError("Static site exceeds snapshot limit")
+        target=destination/rel;target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(path,target)
+    if not (destination/"index.html").is_file():raise ValueError("No copied index.html")
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def list_directory(self,path):
+        self.send_error(404);return None
+
+def audit(root,site,out):
+    root=root.resolve()
+    config=inside(root,"ui-inspector.json")
+    cfg=json.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
+    cfg={**cfg,"platform":"web"}
+    with tempfile.TemporaryDirectory() as temp:
+        dest=Path(temp)/"site";copy_site(root,site,dest)
+        with ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(dest))) as srv:
+            worker=Thread(target=srv.serve_forever,daemon=True);worker.start()
+            try:return run(root,cfg,f"http://127.0.0.1:{srv.server_port}",out,read_only_network=True)
+            finally:srv.shutdown();worker.join()
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    doc=audit(a.project,a.site_directory,a.out);print(doc["verdict"])

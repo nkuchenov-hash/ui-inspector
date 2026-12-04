@@ -25,7 +25,7 @@ class InspectorTests(unittest.TestCase):
    r=browser(None,{'routes':[],'widths':[320]},Path(d),fixture='<html></html>')
    self.assertEqual(r[0]['status'],'NOT TESTED')
  def test_reviewed_skill_installation(self):
-  from skills_manager import plan,apply
+  from skills_manager import plan,apply,update
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'project';p.mkdir();s=Path(d)/'source';s.mkdir();f=s/'mobile-native';f.mkdir();(f/'SKILL.md').write_text('reviewed');(f/'reference.md').write_text('notes')
    cfg={'platform':'web','required_skills':['mobile-native']}
@@ -36,6 +36,11 @@ class InspectorTests(unittest.TestCase):
    (f/'reference.md').write_text('modified')
    self.assertEqual(plan(p,s,cfg)['skills'][0]['status'],'DIFFERS — REVIEW')
    self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'notes')
+   changed=plan(p,s,cfg)['skills'][0]
+   with self.assertRaises(ValueError):update(p,s,cfg,'mobile-native',{})
+   approved={'mobile-native':{'installed':changed['installed_digest'],'replacement':changed['source_digest']}}
+   self.assertEqual(update(p,s,cfg,'mobile-native',approved)['skills'][0]['status'],'CURRENT')
+   self.assertEqual((p/'.agents/skills/mobile-native/reference.md').read_text(),'modified')
  def test_live_http_report(self):
   from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
   from functools import partial
@@ -52,6 +57,17 @@ class InspectorTests(unittest.TestCase):
     self.assertTrue(any(x['id']=='WEB.HTTP' and x['status']=='PASS' for x in doc['checks']),doc)
     self.assertTrue(any(x['id']=='MOB-002' and x['status']=='FAIL' for x in doc['checks']),doc)
     self.assertTrue((out/'screen-0-320.png').is_file())
+    self.assertTrue((out/'elements-0-320.json').is_file())
+    from audit_views import lab_view
+    run_id = '20261204T000000Z-00000000'
+    private_path = Path(d)/'reports/demo'/run_id
+    private_path.parent.mkdir(parents=True)
+    out.rename(private_path)
+    rendered = lab_view(Path(d), [('demo',run_id,doc)], {'element':['0']})
+    self.assertIn('Selected element styles', rendered)
+    self.assertIn('capture-outline', rendered)
+    self.assertIn('name="capture"', rendered)
+    out = private_path
     self.assertEqual(loads((out/'report.json').read_text())['verdict'],'BLOCK')
   finally:srv.shutdown();srv.server_close();thread.join()
  def test_design_contract_and_accessibility(self):

@@ -30,7 +30,7 @@ def approve(report_dir,baseline_dir):
     for r in doc["checks"]:
         if r["id"]!="MOB-002" or r["scope"] not in scopes:continue
         pic=r["evidence"]
-        if not re.fullmatch(r"screen-\d+-\d+\.png",pic):raise ValueError("Invalid screenshot reference")
+        if not re.fullmatch(r"screen-\d+-\d+(?:-[a-z-]+)?\.png",pic):raise ValueError("Invalid screenshot reference")
         path=(report_dir/pic).resolve()
         if not path.is_relative_to(report_dir) or not path.is_file():raise ValueError("Missing or external screenshot")
         selected[r["scope"]]=path
@@ -39,13 +39,16 @@ def approve(report_dir,baseline_dir):
     for scope,path in selected.items():shutil.copyfile(path,baseline_dir/(key(scope)+".png"))
     (baseline_dir/"manifest.json").write_text(json.dumps({"project":doc["project"],"commit":doc["commit"],"scopes":sorted(selected)},ensure_ascii=False,indent=2),encoding="utf-8")
 
-def check(current,directory,scope,output,project,channel_tolerance=16,changed_limit=0.005):
+def check(current,directory,scope,output,project,channel_tolerance=16,changed_limit=0.005,evidence_copy=None):
     manifest=directory/"manifest.json"; baseline=directory/(key(scope)+".png")
     if not manifest.is_file():return {"status":"NOT TESTED","reason":"Approved baseline manifest missing","ratio":None}
     doc=json.loads(manifest.read_text(encoding="utf-8"))
     if doc.get("project")!=project or scope not in doc.get("scopes",[]) or not baseline.is_file():return {"status":"NOT TESTED","reason":"No approved baseline for this project and screen","ratio":None}
     if not baseline.resolve().is_relative_to(directory.resolve()):raise ValueError("External baseline file")
-    return compare(current,baseline,output,channel_tolerance,changed_limit)
+    result = compare(current,baseline,output,channel_tolerance,changed_limit)
+    if evidence_copy is not None:
+        shutil.copyfile(baseline, evidence_copy)
+    return result
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description="Explicitly approve captured screenshots after manual review")
