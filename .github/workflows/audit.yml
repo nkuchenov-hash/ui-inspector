@@ -7,10 +7,14 @@ on:
         type: string
         required: false
         default: ''
+      static-directory:
+        description: Optional directory with index.html in caller checkout; no build scripts
+        type: string
+        default: ''
       engine-ref:
         description: Immutable UI Inspector engine commit SHA
         type: string
-        default: 16c30b91b89b595c7c0f0d9b21dcf8db45229474
+        default: 0162905864436d842c98330fd8a3d4e105ef45ba
       upload-public-evidence:
         description: Explicitly permit full evidence in public caller artifacts
         type: boolean
@@ -58,8 +62,16 @@ jobs:
       - name: Audit
         env:
           STAGING_URL: ${{ inputs.staging-url }}
+          STATIC_DIRECTORY: ${{ inputs.static-directory }}
           ENFORCE: ${{ inputs.enforce }}
         run: |
+          if [[ -n "$STATIC_DIRECTORY" ]]; then
+            if [[ -n "$STAGING_URL" ]]; then echo "Choose static directory or staging URL, not both"; exit 1; fi
+            args=(project --site-directory "$STATIC_DIRECTORY" --out audit-report)
+            if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi
+            python inspector/ci_static.py "${args[@]}"
+            exit $?
+          fi
           args=(project --out audit-report)
           if [[ -n "$STAGING_URL" ]]; then args+=(--url "$STAGING_URL"); fi
           if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi

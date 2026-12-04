@@ -11,6 +11,8 @@ from inspector import run,inside
 
 SKIP={".git","node_modules","__pycache__",".venv","reports"}
 LIMIT=100*1024*1024
+# Download installers and archives are not required to render the web UI.
+DOWNLOAD_SUFFIXES={".exe",".msi",".msix",".appx",".apk",".aab",".dmg",".pkg",".deb",".rpm",".zip",".7z",".tar",".gz",".iso"}
 
 def copy_site(root,site,destination):
     root=root.resolve();site=inside(root,site)
@@ -22,7 +24,7 @@ def copy_site(root,site,destination):
         if any(part.startswith(".") or part in SKIP for part in rel.parts):continue
         if path.is_symlink():continue
         if not path.resolve().is_relative_to(site):raise ValueError("Static asset escapes site")
-        if not path.is_file():continue
+        if not path.is_file() or path.suffix.lower() in DOWNLOAD_SUFFIXES:continue
         count+=1;total+=path.stat().st_size
         if count>10000 or total>LIMIT:raise ValueError("Static site exceeds snapshot limit")
         target=destination/rel;target.parent.mkdir(parents=True,exist_ok=True)
@@ -47,5 +49,6 @@ def audit(root,site,out):
             finally:srv.shutdown();worker.join()
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--gate",action="store_true");a=p.parse_args()
     doc=audit(a.project,a.site_directory,a.out);print(doc["verdict"])
+    raise SystemExit(int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE")))

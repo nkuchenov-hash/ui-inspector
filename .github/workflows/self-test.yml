@@ -51,6 +51,13 @@ jobs:
       enforce: false
       engine-ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  reusable-static-audit:
+    uses: ./.github/workflows/audit.yml
+    with:
+      enforce: false
+      engine-ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      static-directory: demo
+
   public-project-audit:
     uses: ./.github/workflows/public-project-audit.yml
     with:
