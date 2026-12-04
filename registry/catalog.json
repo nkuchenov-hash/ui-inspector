@@ -341,17 +341,18 @@
       "source": "emil",
       "category": "expert",
       "severity": "advisory",
-      "method": "opt-in local text substitution and inert list expansion",
+      "method": "opt-in local text substitution, inert list expansion, held and mocked failing GET requests",
       "pass_criterion": "No additional measured horizontal overflow in configured text-only target",
       "evidence": "Scenario screenshot and before/after geometry JSON",
       "remediation": "Test data extremes on the affected surface.",
       "tests": [
         "test_stress_and_touch_evidence",
         "test_explicit_opt_in_and_remote_denial",
-        "test_motion_samples_and_large_list"
+        "test_motion_samples_and_large_list",
+        "test_real_local_loading_and_error_states"
       ],
-      "version": 3,
-      "status": "partial: text states and large-list expansion implemented; loading/error pending",
+      "version": 4,
+      "status": "implemented for configured text, list, local loading/error scenarios; full app coverage remains scoped",
       "applicability": [
         "web"
       ]
@@ -537,7 +538,8 @@
       "evidence": "ui-inspector.skill-usage.json",
       "remediation": "Collect activation records from the development tool.",
       "tests": [
-        "test_receipt_is_review_not_pass_and_detects_stale_files"
+        "test_receipt_is_review_not_pass_and_detects_stale_files",
+        "test_explicit_recording_binds_current_files_and_preserves_receipt"
       ],
       "version": 2,
       "status": "partial: hash-bound application receipts checked; actual reasoning not independently attested",
