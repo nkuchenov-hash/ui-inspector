@@ -47,5 +47,6 @@ def audit(root,site,out):
             finally:srv.shutdown();worker.join()
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--gate",action="store_true");a=p.parse_args()
     doc=audit(a.project,a.site_directory,a.out);print(doc["verdict"])
+    raise SystemExit(int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE")))
