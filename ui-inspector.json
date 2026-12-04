@@ -1,11 +1,40 @@
 {
   "name": "UI Inspector",
   "platform": "web",
-  "routes": ["/", "/history", "/rules", "/skills", "/audits", "/releases", "/design-systems", "/violations", "/lab", "/settings"],
-  "widths": [320, 390, 1280],
-  "required_skills": [],
-  "design_checks": [
-    {"id": "SELF.TYPOGRAPHY", "selector": "body", "property": "font-size", "expected": "15px"}
+  "routes": [
+    "/",
+    "/history",
+    "/rules",
+    "/skills",
+    "/audits",
+    "/releases",
+    "/design-systems",
+    "/violations",
+    "/lab",
+    "/settings"
   ],
-  "release_gate": {"required_rules": ["A11Y.AXE", "MOB-002", "SELF.TYPOGRAPHY"]}
+  "widths": [
+    320,
+    390,
+    1280
+  ],
+  "required_skills": [
+    "ui-inspector-audit",
+    "ui-inspector-design-review"
+  ],
+  "design_checks": [
+    {
+      "id": "SELF.TYPOGRAPHY",
+      "selector": "body",
+      "property": "font-size",
+      "expected": "15px"
+    }
+  ],
+  "release_gate": {
+    "required_rules": [
+      "A11Y.AXE",
+      "MOB-002",
+      "SELF.TYPOGRAPHY"
+    ]
+  }
 }
