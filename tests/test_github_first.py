@@ -58,4 +58,20 @@ class GitHubFirstTests(unittest.TestCase):
             self.assertTrue((out/"skill-recommendations.json").is_file())
             with self.assertRaises(ValueError):proposal(root,root/"proposal","a"*40)
             with self.assertRaises(ValueError):proposal(root,Path(d)/"bad","main")
+    def test_static_audit_uses_actual_http_checkout_and_gate(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        from ci_static import audit
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"repo";root.mkdir();out=Path(d)/"report"
+            (root/"AGENTS.md").write_text("Rules")
+            (root/"DESIGN.md").write_text("Design")
+            (root/"index.html").write_text('<html lang="en"><title>Fixture</title><meta name="viewport" content="width=device-width,initial-scale=1"><div style="width:900px">Fixture</div></html>')
+            (root/"ui-inspector.json").write_text(json.dumps({"platform":"web","required_skills":[],"widths":[390],"routes":["/"]}))
+            doc=audit(root,".",out)
+            self.assertEqual(doc["verdict"],"BLOCK")
+            self.assertTrue(any(c["id"]=="WEB.HTTP" and c["status"]=="PASS" for c in doc["checks"]))
+            self.assertTrue(any(c["id"]=="MOB-002" and c["status"]=="FAIL" for c in doc["checks"]))
+            self.assertTrue((out/"screen-0-390.png").exists())
 if __name__=="__main__":unittest.main()
