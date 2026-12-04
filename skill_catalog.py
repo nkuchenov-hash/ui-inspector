@@ -44,13 +44,21 @@ def add_version(library, source_id, name, checkout):
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         staging = Path(temp)
-        archive_files(checkout, revision, [package, license_path], staging)
+        paths = [package, license_path]
+        # Preserve any root-level Apache notices with the imported package.
+        for notice in ("NOTICE", "NOTICE.txt", "NOTICE.md"):
+            probe = subprocess.run(["git", "-C", str(checkout), "cat-file", "-e", revision + ":" + notice], capture_output=True, timeout=10)
+            if probe.returncode == 0: paths.append(notice)
+        archive_files(checkout, revision, paths, staging)
         license_text = (staging / license_path).read_text(encoding="utf-8")
         if not license_text.strip():
             raise ValueError("License missing from the pinned revision")
         payload = staging / package
         if not (payload / "LICENSE").exists():
             (payload / "LICENSE").write_text(license_text, encoding="utf-8")
+        for notice in paths[2:]:
+            target = payload / notice
+            if not target.exists(): target.write_bytes((staging / notice).read_bytes())
         digest = digest_tree(payload)
         manifest = {
             "source": source_id, "url": source["url"], "name": name, "revision": revision,
