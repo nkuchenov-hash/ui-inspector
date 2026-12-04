@@ -56,3 +56,41 @@ def verify(root,required):
         return rows
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as e:
         return [result("AI.USAGE","FAIL",f"Invalid or stale application receipt ({type(e).__name__})",RECEIPT,severity="advisory")]
+
+
+def record(root,name,scope,decision,files):
+    """Record an explicit, author-supplied decision against exact current files."""
+    root=root.resolve()
+    if not isinstance(name,str) or not NAME.fullmatch(name):raise ValueError("Invalid skill name")
+    if not 1<=len(scope)<=300 or not 1<=len(decision)<=1000 or not 1<=len(files)<=20:raise ValueError("Invalid application details")
+    skill_path=f".agents/skills/{name}/SKILL.md"
+    if skill_path in files:raise ValueError("Use affected files, not only the skill")
+    entry={"skill":name,"scope":scope,"decision":decision,"skill_sha256":digest(root,skill_path),
+           "files":[{"path":p,"sha256":digest(root,p)} for p in dict.fromkeys(files)]}
+    path=root/RECEIPT
+    if path.is_symlink():raise ValueError("Receipt symlink prohibited")
+    if path.exists():
+        if path.stat().st_size>100_000:raise ValueError("Receipt too large")
+        doc=json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schemaVersion")!=1 or not isinstance(doc.get("applications"),list):raise ValueError("Invalid existing receipt")
+        entries=[r for r in doc["applications"] if r.get("skill")!=name]
+    else:entries=[]
+    entries.append(entry)
+    if len(entries)>50:raise ValueError("Too many receipts")
+    from tempfile import NamedTemporaryFile
+    with NamedTemporaryFile(mode="w",dir=root,encoding="utf-8",delete=False) as handle:
+        json.dump({"schemaVersion":1,"applications":entries},handle,ensure_ascii=False,indent=2)
+        handle.write("\n");tmp=Path(handle.name)
+    try:tmp.replace(path)
+    finally:
+        if tmp.exists():tmp.unlink()
+    return entry
+
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description="Record an explicit skill application, not an automatic attestation")
+    parser.add_argument("project",type=Path);parser.add_argument("--skill",required=True)
+    parser.add_argument("--scope",required=True);parser.add_argument("--decision",required=True)
+    parser.add_argument("--file",required=True,action="append")
+    a=parser.parse_args()
+    print(json.dumps(record(a.project,a.skill,a.scope,a.decision,a.file),ensure_ascii=False,indent=2))
