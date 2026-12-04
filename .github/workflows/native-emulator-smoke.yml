@@ -42,9 +42,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
-            export APPIUM_HOME="$RUNNER_TEMP/appium-home"
-            "$RUNNER_TEMP/appium/node_modules/.bin/appium" --address 127.0.0.1 --port 4723 > "$RUNNER_TEMP/appium-smoke.log" 2>&1 &
+            APPIUM_HOME="$RUNNER_TEMP/appium-home" "$RUNNER_TEMP/appium/node_modules/.bin/appium" --address 127.0.0.1 --port 4723 > "$RUNNER_TEMP/appium-smoke.log" 2>&1 &
             python native_emulator_smoke.py --out native-smoke
+      - name: Appium failure diagnostics
+        if: failure()
+        run: if [[ -f "$RUNNER_TEMP/appium-smoke.log" ]]; then tail -100 "$RUNNER_TEMP/appium-smoke.log"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
