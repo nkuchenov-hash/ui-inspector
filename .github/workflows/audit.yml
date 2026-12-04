@@ -11,6 +11,10 @@ on:
         description: Optional directory with index.html in caller checkout; no build scripts
         type: string
         default: ''
+      scenarios:
+        description: Explicitly opt into bounded local static fixture scenarios
+        type: boolean
+        default: false
       engine-ref:
         description: Immutable UI Inspector engine commit SHA
         type: string
@@ -63,15 +67,18 @@ jobs:
         env:
           STAGING_URL: ${{ inputs.staging-url }}
           STATIC_DIRECTORY: ${{ inputs.static-directory }}
+          SCENARIOS: ${{ inputs.scenarios }}
           ENFORCE: ${{ inputs.enforce }}
         run: |
           if [[ -n "$STATIC_DIRECTORY" ]]; then
             if [[ -n "$STAGING_URL" ]]; then echo "Choose static directory or staging URL, not both"; exit 1; fi
             args=(project --site-directory "$STATIC_DIRECTORY" --out audit-report)
+            if [[ "$SCENARIOS" == "true" ]]; then args+=(--scenarios); fi
             if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi
             python inspector/ci_static.py "${args[@]}"
             exit $?
           fi
+          if [[ "$SCENARIOS" == "true" ]]; then echo "Scenarios require a local static fixture"; exit 1; fi
           args=(project --out audit-report)
           if [[ -n "$STAGING_URL" ]]; then args+=(--url "$STAGING_URL"); fi
           if [[ "$ENFORCE" == "true" ]]; then args+=(--gate); fi
