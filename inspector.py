@@ -166,13 +166,6 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                     if fixture is not None: page.set_content(fixture,wait_until="load",timeout=20000); response=None
                     else: response=page.goto(base.rstrip("/")+route,wait_until="load",timeout=20000)
                     if fixture is not None: page.evaluate(OBSERVER)
-                    rows.append(layout_shift(page,scope,out,stem))
-                    page.screenshot(path=str(out/pic),animations="disabled",timeout=10000)
-                    d=page.evaluate(JS)
-                    if fixture is None:
-                        ok=response is not None and 200<=response.status<400
-                        rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
-                        if not ok: continue
                     if cfg.get("_storybook"):
                         try:
                             page.locator("#storybook-root").wait_for(state="visible",timeout=10000)
@@ -181,6 +174,13 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                             rows.append(item("STORY.RENDER","FAIL" if error or not ready else "PASS","Story preview root rendered without visible Storybook error",pic,scope))
                         except Exception:
                             rows.append(item("STORY.RENDER","NOT TESTED","Story preview root not confirmed",pic,scope))
+                    rows.append(layout_shift(page,scope,out,stem))
+                    page.screenshot(path=str(out/pic),animations="disabled",timeout=10000)
+                    d=page.evaluate(JS)
+                    if fixture is None:
+                        ok=response is not None and 200<=response.status<400
+                        rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
+                        if not ok: continue
                     capture_controls(page, out, stem)
                     if cfg.get("_visual_dir"):
                         from visual import check
