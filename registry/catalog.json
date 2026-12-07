@@ -737,6 +737,138 @@
         "native",
         "expo"
       ]
+    },
+    {
+      "id": "LH.PERFORMANCE",
+      "source": "lighthouse",
+      "description": "Lighthouse lab performance score",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Configured minimum met",
+      "evidence": "lighthouse-report.json",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_lighthouse_thresholds"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "LH.ACCESSIBILITY",
+      "source": "lighthouse",
+      "description": "Lighthouse automated accessibility score",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Configured minimum met; not WCAG conformance",
+      "evidence": "lighthouse-report.json",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_lighthouse_thresholds"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "LH.BEST_PRACTICES",
+      "source": "lighthouse",
+      "description": "Lighthouse best-practices score",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Configured minimum met",
+      "evidence": "lighthouse-report.json",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_lighthouse_thresholds"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "LH.SEO",
+      "source": "lighthouse",
+      "description": "Lighthouse SEO score",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Configured minimum met",
+      "evidence": "lighthouse-report.json",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_lighthouse_thresholds"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "LH.RUN",
+      "source": "lighthouse",
+      "description": "Lighthouse execution availability",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Actual valid report; otherwise NOT TESTED",
+      "evidence": "lighthouse-report.json",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "STORY.RENDER",
+      "source": "storybook",
+      "description": "Built component story preview",
+      "category": "technical",
+      "severity": "required",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Nonempty visible preview root without visible error",
+      "evidence": "Preview screenshot",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_storybook_routes_and_actual_browser_preview"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "MAESTRO.FLOW",
+      "source": "maestro",
+      "description": "Imported native flow execution evidence",
+      "category": "technical",
+      "severity": "advisory",
+      "method": "Explicit optional adapter",
+      "pass_criterion": "Failures detected; reported success remains REVIEW without provenance",
+      "evidence": "maestro-report.xml",
+      "remediation": "Inspect scoped evidence and fix the underlying UI or test coverage.",
+      "tests": [
+        "test_maestro_report"
+      ],
+      "version": 1,
+      "status": "implemented adapter; verification pending",
+      "applicability": [
+        "native",
+        "expo"
+      ]
     }
   ]
 }
