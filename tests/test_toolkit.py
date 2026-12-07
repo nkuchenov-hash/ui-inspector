@@ -31,4 +31,14 @@ class ToolkitTests(unittest.TestCase):
             self.assertEqual(storybook_routes(root),["/iframe.html?id=button--default&viewMode=story"])
             doc=audit(root,".",Path(d)/"out",storybook=True)
             self.assertEqual(next(r for r in doc["checks"] if r["id"]=="STORY.RENDER")["status"],"PASS")
+    def test_every_pinned_skill_has_scoped_mapping(self):
+        from rule_registry import sources,skill_matrix,guidelines
+        expected={n for s in sources() if s.get("installable") for names in s["profiles"].values() for n in names}
+        matrix=skill_matrix()
+        self.assertEqual(len(matrix),len(expected))
+        self.assertEqual({r["name"] for r in matrix},expected)
+        rule_ids={r["id"] for r in guidelines()}
+        for entry in matrix:
+            self.assertTrue(entry["scope"])
+            self.assertTrue(set(entry["related_checks"]+entry["review_checks"])<=rule_ids)
 if __name__=="__main__":unittest.main()
