@@ -2,7 +2,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 sdk="${ANDROID_HOME:?Android SDK required}"
-tools="$sdk/build-tools/35.0.0"
+tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+for tool in d8 aapt zipalign apksigner; do test -x "$tools/$tool"; done
 jar="$sdk/platforms/android-30/android.jar"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
