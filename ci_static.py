@@ -36,19 +36,29 @@ class Handler(SimpleHTTPRequestHandler):
     def list_directory(self,path):
         self.send_error(404);return None
 
-def audit(root,site,out,allow_scenarios=False):
+def audit(root,site,out,allow_scenarios=False,with_lighthouse=False,storybook=False):
     root=root.resolve()
     config=inside(root,"ui-inspector.json")
     cfg=json.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
     cfg={**cfg,"platform":"web"}
+    cfg.pop("_storybook",None)
+    if storybook:
+        from toolkit import storybook_routes
+        cfg["routes"]=storybook_routes(inside(root,site))
+        cfg["_storybook"]=True
     with tempfile.TemporaryDirectory() as temp:
         dest=Path(temp)/"site";copy_site(root,site,dest)
         with ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(dest))) as srv:
             worker=Thread(target=srv.serve_forever,daemon=True);worker.start()
-            try:return run(root,cfg,f"http://127.0.0.1:{srv.server_port}",out,read_only_network=True,allow_scenarios=allow_scenarios)
+            base=f"http://127.0.0.1:{srv.server_port}"
+            def extra():
+                if not with_lighthouse:return []
+                from toolkit import lighthouse
+                return lighthouse(base+"/",out,cfg.get("lighthouse_thresholds"))
+            try:return run(root,cfg,base,out,read_only_network=True,allow_scenarios=allow_scenarios,extra_checks=extra)
             finally:srv.shutdown();worker.join()
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--gate",action="store_true");p.add_argument("--scenarios",action="store_true");a=p.parse_args()
-    doc=audit(a.project,a.site_directory,a.out,allow_scenarios=a.scenarios);print(doc["verdict"])
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project",type=Path);p.add_argument("--site-directory",required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--gate",action="store_true");p.add_argument("--scenarios",action="store_true");p.add_argument("--lighthouse",action="store_true",help="Run Lighthouse on trusted static content");p.add_argument("--storybook",action="store_true",help="Audit built Storybook story previews");a=p.parse_args()
+    doc=audit(a.project,a.site_directory,a.out,allow_scenarios=a.scenarios,with_lighthouse=a.lighthouse,storybook=a.storybook);print(doc["verdict"])
     raise SystemExit(int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE")))
