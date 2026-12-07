@@ -166,6 +166,14 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                     if fixture is not None: page.set_content(fixture,wait_until="load",timeout=20000); response=None
                     else: response=page.goto(base.rstrip("/")+route,wait_until="load",timeout=20000)
                     if fixture is not None: page.evaluate(OBSERVER)
+                    if cfg.get("_storybook"):
+                        try:
+                            page.locator("#storybook-root").wait_for(state="visible",timeout=10000)
+                            ready=page.locator("#storybook-root").evaluate("(e)=>!!(e.textContent.trim() || e.children.length)")
+                            error=page.locator(".sb-show-errordisplay").count()>0 and page.locator(".sb-show-errordisplay").first.is_visible()
+                            rows.append(item("STORY.RENDER","FAIL" if error or not ready else "PASS","Story preview root rendered without visible Storybook error",pic,scope))
+                        except Exception:
+                            rows.append(item("STORY.RENDER","NOT TESTED","Story preview root not confirmed",pic,scope))
                     rows.append(layout_shift(page,scope,out,stem))
                     page.screenshot(path=str(out/pic),animations="disabled",timeout=10000)
                     d=page.evaluate(JS)
@@ -221,9 +229,9 @@ def report(out,doc):
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)|lighthouse-report\.json|maestro-report\.xml", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
-                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence"}[ref.split("-")[0]]
+                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence", "lighthouse": "Lighthouse evidence", "maestro": "Maestro report"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
             else:
                 evidence.append(esc(ref))
@@ -258,7 +266,7 @@ def report(out,doc):
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
         + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
-def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None):
+def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None,extra_checks=None):
     cfg={**cfg,"name":cfg.get("name",root.name)}
     cfg.pop("_visual_dir",None)
     if cfg.get("visual_baseline"): cfg["_visual_dir"]=str(inside(root,cfg["visual_baseline"]))
@@ -282,18 +290,31 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scena
     if names:
         rows.append(item("SKILL.DUPLICATE", "REVIEW", "Multiple skills share the same directory name.",
                          json.dumps(names, ensure_ascii=False), severity="advisory"))
+    if extra_checks:
+        rows.extend(extra_checks())
     verdict, gate = release_gate(rows, required)
     annotate(rows, {rule.get("id", f"DSG-{i + 1}") for i, rule in enumerate(cfg.get("design_checks", []))})
     doc=dict(version=VERSION,project=cfg.get("name",root.name),platform=platform,commit=commit,timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),verdict=verdict,gate=gate,inventory=repo_inventory,checks=rows)
     report(out,doc);return doc
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");p.add_argument("--appium-endpoint");p.add_argument("--appium-session");p.add_argument("--include-native-hierarchy",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");p.add_argument("--appium-endpoint");p.add_argument("--appium-session");p.add_argument("--include-native-hierarchy",action="store_true");p.add_argument("--maestro-report",type=Path,help="Explicitly import a private Maestro JUnit report");a=p.parse_args()
     root=a.repository.resolve()
     if not root.is_dir(): p.error("Repository not found")
     c=a.config or root/"ui-inspector.json";cfg=json.loads(c.read_text(encoding="utf-8")) if c.is_file() else {}
     if bool(a.appium_endpoint)!=bool(a.appium_session) or (a.include_native_hierarchy and not a.appium_session): p.error("Supply both Appium endpoint and existing session ID")
     native={"endpoint":a.appium_endpoint,"session":a.appium_session,"include_hierarchy":a.include_native_hierarchy} if a.appium_session else None
-    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios,native_session=native);print(doc["verdict"]);print(a.out/"index.html")
+    def extra():
+        if not a.maestro_report:return []
+        from toolkit import maestro_rows
+        rows=maestro_rows(a.maestro_report)
+        import shutil
+        a.out.mkdir(parents=True,exist_ok=True)
+        target=a.out/"maestro-report.xml"
+        if target.exists():raise ValueError("Use a fresh output directory")
+        shutil.copyfile(a.maestro_report,target)
+        for row in rows:row["evidence"]=target.name
+        return rows
+    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios,native_session=native,extra_checks=extra);print(doc["verdict"]);print(a.out/"index.html")
     return int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE"))
 if __name__=="__main__": sys.exit(main())

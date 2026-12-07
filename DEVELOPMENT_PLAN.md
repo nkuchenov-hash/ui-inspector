@@ -80,3 +80,20 @@ The operator explicitly chose GitHub distribution rather than a dedicated server
 The extended implementation was merged into main at `6796e5961cc9c7ca033e21005322709384f3d761`. [Main CI](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354774985) passed; [36 tests and reusable audits](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222324), [actual CPU vision](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222114) and [actual Android emulator/Appium](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47354222079) passed before merge. The model's advisory response is not evidence of expert UI quality. The emulator verified window, PNG and hierarchy, not physical hardware or a real target app.
 
 Four public callers are merged. LIFE OS is Counter; its [source onboarding PR](https://github.com/nkuchenov-hash/Counter/pull/572) passed the Inspector audit and its generated structure map was updated from the CI artifact. An existing critical release guard blocks protected content without owner approval. Do not weaken the guard or set its approval digest; leave the onboarding PR unmerged. Private caller CI remains blocked without usable logs. Dedicated hosting is not required. Advanced tools (Lighthouse, Maestro, Storybook), physical-device certification, independent agent-usage proof and expert-grade AI acceptance remain outside verified coverage.
+
+
+## Toolkit-only acceptance (2026-12-07)
+
+The user clarified that connecting their applications is not the objective. Downstream onboarding, repository-specific failures, and server availability are not acceptance gates for the tool itself. Use owned synthetic and generated fixtures. Preserve native device and agent reasoning limits honestly.
+
+Added optional Lighthouse CLI execution and category scoring; Storybook v4/v5 index discovery and rendered iframe checks; explicit Maestro flow execution and JUnit import. Dedicated smoke jobs invoke the actual tools. The new adapters are pending successful CI; do not mark the entire original specification complete on the basis of adapter creation alone. Remaining gaps include richer design-system source/token extraction, full rule-to-skill mapping, conflict analysis, cross-engine/device coverage, compositor-level motion analysis, and evidence-linked expert AI review quality. See the acceptance matrix below.
+
+| Capability | Acceptance evidence required |
+|---|---|
+| Skill knowledge | Pinned imports, license, applicability and rule mapping; no inference of use from presence |
+| Browser and components | Playwright/axe, Lighthouse, built Storybook previews, baseline and fixture evidence |
+| Native | Appium captures and actual Maestro flows; distinguish emulators and devices |
+| Motion and stress | Measured scoped interaction, loading/error/list fixtures; distinguish callback and compositor measurements |
+| AI reviewer | Real inference with source/skill context, evidence-linked observations, expert evaluation |
+| Release gate | Missing mandatory evidence blocks release; advisory opinions remain REVIEW |
+| Distribution | GitHub-first workflow and optional local panel; no target repo connection required |

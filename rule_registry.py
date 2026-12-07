@@ -27,3 +27,7 @@ def annotate(rows, configured_design_ids):
             rule = rules["DESIGN.TOKENS"]
         if rule is not None:
             row["rule"] = {key: rule[key] for key in ("id", "source", "version", "category", "remediation")}
+
+
+def skill_matrix():
+    return records("skill-matrix.json", "skills")
