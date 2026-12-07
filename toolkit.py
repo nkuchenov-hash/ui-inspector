@@ -41,11 +41,11 @@ def lighthouse(url,out,thresholds=None,executable=None):
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
-            chrome=os.getenv("UI_INSPECTOR_CHROMIUM") or pw.chromium.executable_path
+            chrome=os.getenv("UI_INSPECTOR_CHROMIUM") or shutil.which("google-chrome") or pw.chromium.executable_path
         env={**os.environ,"CHROME_PATH":chrome}
         proc=subprocess.run([cli,url,"--output=json","--output-path="+str(file.resolve()),
             "--only-categories="+",".join(CATEGORIES),"--quiet",
-            "--chrome-flags=--headless --disable-dev-shm-usage --no-sandbox"],env=env,capture_output=True,timeout=120)
+            "--chrome-flags=--headless --disable-dev-shm-usage"],env=env,capture_output=True,timeout=120)
         if proc.returncode or not file.is_file():
             return [result("LH.RUN","NOT TESTED",f"Lighthouse exited with code {proc.returncode}",severity="advisory")]
         return lighthouse_rows(file,thresholds=thresholds)
