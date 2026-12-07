@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - toolkit.py
+      - maestro_run.py
       - inspector.py
       - ci_static.py
       - fixtures/**
@@ -84,17 +85,15 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: maestro test --format JUNIT --output maestro-report.xml fixtures/maestro/settings.yaml
+          script: python maestro_run.py demo fixtures/maestro/settings.yaml --out maestro-run --confirm-execution
       - name: Ingest actual Maestro report
         run: |
-          python inspector.py demo --out maestro-audit --maestro-report maestro-report.xml
-          python -c "import json; d=json.load(open('maestro-audit/report.json')); r=[r for r in d['checks'] if r['id']=='MAESTRO.FLOW']; assert r and all(x['status']=='REVIEW' for x in r), d"
+          python -c "import json; d=json.load(open('maestro-run/audit/report.json')); r=[r for r in d['checks'] if r['id']=='MAESTRO.FLOW']; assert r and all(x['status']=='REVIEW' for x in r), d"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maestro-native-flow-evidence
           path: |
-            maestro-report.xml
-            maestro-audit/
+            maestro-run/
           if-no-files-found: warn
           retention-days: 7
