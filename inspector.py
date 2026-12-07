@@ -173,6 +173,14 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         ok=response is not None and 200<=response.status<400
                         rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
                         if not ok: continue
+                    if cfg.get("_storybook"):
+                        try:
+                            page.locator("#storybook-root").wait_for(state="visible",timeout=10000)
+                            ready=page.locator("#storybook-root").evaluate("(e)=>!!(e.textContent.trim() || e.children.length)")
+                            error=page.locator(".sb-show-errordisplay").count()>0 and page.locator(".sb-show-errordisplay").first.is_visible()
+                            rows.append(item("STORY.RENDER","FAIL" if error or not ready else "PASS","Story preview root rendered without visible Storybook error",pic,scope))
+                        except Exception:
+                            rows.append(item("STORY.RENDER","NOT TESTED","Story preview root not confirmed",pic,scope))
                     capture_controls(page, out, stem)
                     if cfg.get("_visual_dir"):
                         from visual import check
@@ -221,9 +229,9 @@ def report(out,doc):
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)|lighthouse-report\.json|maestro-report\.xml", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
-                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence"}[ref.split("-")[0]]
+                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence", "lighthouse": "Lighthouse evidence", "maestro": "Maestro report"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
             else:
                 evidence.append(esc(ref))
@@ -258,7 +266,7 @@ def report(out,doc):
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
         + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
-def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None):
+def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None,extra_checks=None):
     cfg={**cfg,"name":cfg.get("name",root.name)}
     cfg.pop("_visual_dir",None)
     if cfg.get("visual_baseline"): cfg["_visual_dir"]=str(inside(root,cfg["visual_baseline"]))
@@ -282,6 +290,8 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scena
     if names:
         rows.append(item("SKILL.DUPLICATE", "REVIEW", "Multiple skills share the same directory name.",
                          json.dumps(names, ensure_ascii=False), severity="advisory"))
+    if extra_checks:
+        rows.extend(extra_checks())
     verdict, gate = release_gate(rows, required)
     annotate(rows, {rule.get("id", f"DSG-{i + 1}") for i, rule in enumerate(cfg.get("design_checks", []))})
     doc=dict(version=VERSION,project=cfg.get("name",root.name),platform=platform,commit=commit,timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),verdict=verdict,gate=gate,inventory=repo_inventory,checks=rows)
