@@ -266,3 +266,13 @@ Only successful HTTP captures are accepted. The first run downloads model weight
 ## Native runtime smoke test
 
 The manual `Real Android native smoke test` workflow creates a disposable emulator and Appium session against the system Settings app, then checks the adapter's actual PNG and hierarchy capture. This does not certify KADR, IImidge, physical hardware, iOS or Windows. The normal native adapter remains read-only against an explicitly authorized existing session.
+
+## Extended toolkit (explicit opt-in)
+
+Install Lighthouse CLI (tested candidate version 12.6.1) separately: `npm install --global --ignore-scripts lighthouse@12.6.1`. Audit trusted static content with `python ci_static.py PROJECT --site-directory . --out REPORT --lighthouse`. Optional `lighthouse_thresholds` maps category names to approved scores in [0,1]. Without thresholds, scores are REVIEW. Lighthouse runs a separate Chrome process; use a disposable runner and trusted fixtures only, without credentials or sensitive data. It does not inherit Playwright's request interception.
+
+For an already built Storybook v4/v5 index, use `python ci_static.py PROJECT --site-directory storybook-static --out REPORT --storybook`. The Inspector enumerates story IDs (not docs entries) and audits their actual iframe previews using the configured viewport matrix. It does not build arbitrary target code or replace Storybook interaction tests.
+
+Run reviewed Maestro flows against an explicitly authorized test device: `python maestro_run.py PROJECT FLOW --out REPORT --confirm-execution`. Optional `--device` selects a device. Alternatively import an existing report with `python inspector.py PROJECT --out REPORT --maestro-report REPORT.xml`. Imported successful flow declarations remain REVIEW until independently attested; failed cases remain FAIL. Never run unreviewed flows against production apps.
+
+The extended smoke workflow uses only Inspector-owned fixtures: Lighthouse, a real built Storybook, and an Android system Settings flow. Specific downstream projects are not a product acceptance prerequisite.
