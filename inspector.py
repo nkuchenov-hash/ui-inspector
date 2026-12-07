@@ -298,12 +298,23 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scena
     report(out,doc);return doc
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");p.add_argument("--appium-endpoint");p.add_argument("--appium-session");p.add_argument("--include-native-hierarchy",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("repository",type=Path);p.add_argument("--url");p.add_argument("--out",type=Path,required=True);p.add_argument("--config",type=Path);p.add_argument("--gate",action="store_true");p.add_argument("--same-origin-read-only",action="store_true");p.add_argument("--scenarios",action="store_true",help="Opt in to bounded scenarios on a disposable local test app");p.add_argument("--appium-endpoint");p.add_argument("--appium-session");p.add_argument("--include-native-hierarchy",action="store_true");p.add_argument("--maestro-report",type=Path,help="Explicitly import a private Maestro JUnit report");a=p.parse_args()
     root=a.repository.resolve()
     if not root.is_dir(): p.error("Repository not found")
     c=a.config or root/"ui-inspector.json";cfg=json.loads(c.read_text(encoding="utf-8")) if c.is_file() else {}
     if bool(a.appium_endpoint)!=bool(a.appium_session) or (a.include_native_hierarchy and not a.appium_session): p.error("Supply both Appium endpoint and existing session ID")
     native={"endpoint":a.appium_endpoint,"session":a.appium_session,"include_hierarchy":a.include_native_hierarchy} if a.appium_session else None
-    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios,native_session=native);print(doc["verdict"]);print(a.out/"index.html")
+    def extra():
+        if not a.maestro_report:return []
+        from toolkit import maestro_rows
+        rows=maestro_rows(a.maestro_report)
+        import shutil
+        a.out.mkdir(parents=True,exist_ok=True)
+        target=a.out/"maestro-report.xml"
+        if target.exists():raise ValueError("Use a fresh output directory")
+        shutil.copyfile(a.maestro_report,target)
+        for row in rows:row["evidence"]=target.name
+        return rows
+    doc=run(root,cfg,a.url,a.out.resolve(),read_only_network=a.same_origin_read_only,allow_scenarios=a.scenarios,native_session=native,extra_checks=extra);print(doc["verdict"]);print(a.out/"index.html")
     return int(a.gate and doc["verdict"] in ("BLOCK","INCOMPLETE"))
 if __name__=="__main__": sys.exit(main())
