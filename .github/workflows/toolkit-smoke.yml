@@ -72,12 +72,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Install Android fixture build tools
+        run: sdkmanager 'build-tools;35.0.0' 'platforms;android-30'
       - name: Install versioned Maestro
         run: |
           curl -fL --retry 2 -o "$RUNNER_TEMP/maestro.zip" https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.0.10/maestro.zip
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - name: Execute actual flow in Android emulator
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: '1'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 30
@@ -85,15 +89,17 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: python maestro_run.py demo fixtures/maestro/settings.yaml --out maestro-run --confirm-execution
+          script: bash fixtures/maestro/build.sh && python maestro_run.py demo fixtures/maestro/interaction.yaml --out maestro-run --confirm-execution && (python maestro_run.py demo fixtures/maestro/intentional-failure.yaml --out maestro-failure --confirm-execution; test $? -ne 0)
       - name: Ingest actual Maestro report
         run: |
           python -c "import json; d=json.load(open('maestro-run/audit/report.json')); r=[r for r in d['checks'] if r['id']=='MAESTRO.FLOW']; assert r and all(x['status']=='REVIEW' for x in r), d"
+          python -c "import json; d=json.load(open('maestro-failure/audit/report.json')); assert any(r['id']=='MAESTRO.FLOW' and r['status']=='FAIL' for r in d['checks']), d"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maestro-native-flow-evidence
           path: |
             maestro-run/
+            maestro-failure/
           if-no-files-found: warn
           retention-days: 7
