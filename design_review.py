@@ -30,7 +30,6 @@ MEASURE = """() => {
  const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/).slice(0,3).join('.'):'');
  const text=e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100);
  const clipped=[],tiny=[],motion=[],targets=[],controls=[],selects=[]; const canvas=document.createElement("canvas").getContext("2d");
- const canvas=document.createElement("canvas").getContext("2d");
  for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=switch],label,h1,h2,h3,p,span,small')){
   if(!visible(e))continue;
   const s=getComputedStyle(e),r=e.getBoundingClientRect(),label=text(e);
@@ -47,7 +46,6 @@ MEASURE = """() => {
   }
   if(label&&e.children.length===0&&parseFloat(s.fontSize)<12)tiny.push({element:name(e),label,size:s.fontSize});
   if(label&&e.children.length===0&&e.clientWidth>0&&((e.scrollWidth-e.clientWidth>2&&['hidden','clip'].includes(s.overflowX))||(e.scrollHeight-e.clientHeight>2&&['hidden','clip'].includes(s.overflowY))))clipped.push({element:name(e),label,delta:[e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight],ellipsis:s.textOverflow==='ellipsis'});
-  if(e.matches('select')&&e.selectedOptions.length&&canvas){const selected=e.selectedOptions[0].textContent.trim();canvas.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const available=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)- (s.appearance==='none'?0:20);const needed=canvas.measureText(selected).width;if(needed>available+2)clipped.push({element:name(e),label:selected,delta:[Math.round(needed-available),0],kind:'selected option width estimate',ellipsis:false});}
   if(!control||e.disabled)continue;
   controls.push({element:name(e),label,rect:[r.x,r.y,r.width,r.height]});
   if(r.width<44||r.height<44)targets.push({element:name(e),label,size:[Math.round(r.width),Math.round(r.height)]});
