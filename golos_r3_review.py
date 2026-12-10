@@ -32,6 +32,8 @@ def run(root,site,out,skills,review_path,full=False):
             shutil.copyfile(out/name,evidence/name);captures.append({"file":name,"scope":row["scope"]})
     for item in list(out.glob("design-*.json"))+list(out.glob("vibe-*.json")):
         if re.fullmatch(r"(?:design|vibe)-\d+-\d+(?:-[a-z-]+)?\.json",item.name):shutil.copyfile(item,evidence/item.name)
+    for item in out.glob("motion-*"):
+        if re.fullmatch(r"motion-\d+-\d+(?:-[a-z]+)?-[a-z0-9-]+\.(?:png|json)",item.name):shutil.copyfile(item,evidence/item.name)
     if {r["scope"] for r in captures}!={r["scope"] for r in before["captures"]}:raise ValueError("R3 capture scope mismatch")
     # Keep visual review distinct from automated retests. These are implementation
     # claims awaiting actual independent before/after visual verification.

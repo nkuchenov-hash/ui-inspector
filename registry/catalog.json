@@ -756,6 +756,25 @@
       "applicability": [
         "web"
       ]
+    },
+    {
+      "id": "DESIGN.MOTION.EVIDENCE",
+      "description": "Actual rendered interaction state evidence",
+      "source": "apple-design / review-animations",
+      "category": "design",
+      "severity": "advisory",
+      "method": "isolated browser state filmstrip",
+      "pass_criterion": "Not automatically passed; expert review required",
+      "evidence": "Six rendered frames and timing metadata",
+      "remediation": "Inspect purposeful visual feedback and continuity; physical touch and frame rate require separate evidence.",
+      "tests": [
+        "test_motion_evidence"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     }
   ]
 }

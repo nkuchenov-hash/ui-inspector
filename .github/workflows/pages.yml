@@ -6,6 +6,7 @@ on:
       - 'web/**'
       - 'design_review.py'
       - 'visual_gate.py'
+      - 'motion_evidence.py'
       - 'examples/golos-r3-owner-decision.json'
       - 'design_gate.py'
       - 'publish_design_gate.py'

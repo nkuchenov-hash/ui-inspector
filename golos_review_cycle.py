@@ -50,6 +50,7 @@ def config(html):
     routes+=['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
     return {"name":"GOLOS Surface R2","platform":"web","catalog_root_selector":".app","catalog_capabilities":["russian-copy"],"routes":routes,"widths":[360,390,800,960,1280],
             "interaction_selector":".app .main button:not(:disabled), .app .main input[type=checkbox]",
+            "motion_evidence":[{"id":"record-tile","routes":[r for r in routes if "tab=record" in r],"widths":[1280,390],"selector":".surfaceKeys>.surfacePrimary"},{"id":"mode","routes":[r for r in routes if "tab=record" in r],"widths":[1280,390],"selector":".surfaceMode button"},{"id":"autopaste","routes":[r for r in routes if "tab=record" in r],"widths":[1280,390],"selector":".surfaceKeys [role=switch]"},{"id":"audio","routes":[r for r in routes if "tab=call" in r],"widths":[1280,390],"selector":".audioRecordKey"},{"id":"settings-toggle","routes":[r for r in routes if "section=app" in r or "section=record" in r],"widths":[1280,390],"selector":".settings input[type=checkbox]"}],
             "geometry_checks":[{"id":"PREF.SURFACE.SQUARE","selector":".surfaceKeys>.surfaceKey","kind":"square","tolerance":2},
               {"id":"PREF.SURFACE.PEERS","selector":".surfaceKeys>.surfaceKey","kind":"equal-size","tolerance":2}],
             "design_checks":[{"id":"PREF.SURFACE.NO-BOUNCE","selector":".surfaceKey","property":"transform","expected":"none"}]}

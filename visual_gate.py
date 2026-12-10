@@ -140,7 +140,21 @@ def run(site,checkouts,*,endpoint="",model="",key=None,allow_remote=False,contex
         for scope in representatives:
             _,raw,_=capture(after,site/"r3-evidence",scope)
             skill_rows.append(assess_skill(u,scope,raw,take(),context))
-    motion=[{"scope":r["scope"],"status":"NOT TESTED","reason":r["message"],"evidence":r.get("evidence","")} for r in after["checks"] if r["id"]=="DESIGN.MOTION.EVIDENCE"]
+    motion=[]
+    for r in after["checks"]:
+        if r["id"]!="DESIGN.MOTION.EVIDENCE":continue
+        row={"scope":r["scope"],"status":"NOT TESTED","reason":r["message"],"evidence":r.get("evidence","")}
+        m=re.search(r"motion-\d+-\d+(?:-[a-z]+)?-[a-z0-9-]+\.png",row["evidence"])
+        reviewer=take()
+        if reviewer and m and (site/"r3-evidence"/m[0]).is_file():
+            try:
+                docs=[d for d in legacy if d["skill"] in ("apple-design","review-animations","emil-design-eng") and d["status"]=="LOADED"]
+                response=reviewer({"task":"Review the rendered sequence for feedback, continuity and material craft. Do not infer frame rate or actual timing from screenshots. Identify visual problems and specify a concrete alternative with rationale. A missing comparison of motion before and after cannot establish a regression-free result.",
+                    "sources":[{"file":d["file"],"text":d["text"]} for d in docs],"format":{"observation":"visual evidence","alternative":"proposed response","unverified":"missing evidence"}},[("Rendered states", (site/"r3-evidence"/m[0]).read_bytes())])
+                for k in ("observation","alternative","unverified"):text_field(response,k)
+                row.update(status="OBSERVED",observation=response["observation"],alternative=response["alternative"],unverified=response["unverified"])
+            except Exception as e:row["reason"]="Motion review failed: "+type(e).__name__
+        motion.append(row)
     gate=verdict(pairs,scopes,skill_rows,required,motion,owner,after.get("verdict"))
     # Process evidence cannot be inferred from screenshots. Until a process
     # attestation is available, eligibility remains blocked.
