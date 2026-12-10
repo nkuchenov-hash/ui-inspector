@@ -15,7 +15,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: github-pages
-          run-id: 48522936205
+          run-id: 48571314619
           github-token: ${{ github.token }}
           path: published
       - uses: actions/setup-python@v5
@@ -31,19 +31,22 @@ jobs:
           with tarfile.open('published/artifact.tar','r:*') as archive:
               archive.extractall('site',filter='data')
           site=Path('site')
-          d=json.loads((site/'golos-r1-report.json').read_text(encoding='utf-8'))
-          assert d['commit']=='1d99e9e3a84f664886b393b2a557aa4609e8d85d'
-          for i,record in enumerate(d['captures']):
-              scope=record['scope']
-              if not scope.endswith(' @ 1280px') or 'theme=dark' not in scope:continue
-              file=site/'r1-evidence'/record['file']
-              with Image.open(file) as original:
-                  im=original.convert('RGB')
-                  im.thumbnail((1280,900))
-                  buffer=io.BytesIO()
-                  im.save(buffer,format='JPEG',quality=78,optimize=True)
-              data=base64.b64encode(buffer.getvalue()).decode()
-              print('EVIDENCE_META '+json.dumps({'id':i,'scope':scope,'file':record['file'],'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}))
-              for n in range(0,len(data),6000):
-                  print(f'EVIDENCE_DATA {i} {data[n:n+6000]}')
+          reports={v:json.loads((site/('golos-'+v+'-report.json')).read_text(encoding='utf-8')) for v in ('r1','r3')}
+          assert reports['r1']['commit']=='1d99e9e3a84f664886b393b2a557aa4609e8d85d'
+          assert reports['r3']['commit']=='f88eeab789950d5c7529e428c216f19bf85db3cf'
+          for v,d in reports.items():
+              for i,record in enumerate(d['captures']):
+                  scope=record['scope']
+                  if not scope.endswith(' @ 1280px') or 'theme=dark' not in scope:continue
+                  file=site/(v+'-evidence')/record['file']
+                  with Image.open(file) as original:
+                      im=original.convert('RGB')
+                      im.thumbnail((1280,900))
+                      buffer=io.BytesIO()
+                      im.save(buffer,format='JPEG',quality=82,optimize=True)
+                  data=base64.b64encode(buffer.getvalue()).decode()
+                  ident=v+'-'+str(i)
+                  print('EVIDENCE_META '+json.dumps({'id':ident,'revision':v,'scope':scope,'file':record['file'],'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}))
+                  for n in range(0,len(data),6000):
+                      print(f'EVIDENCE_DATA {ident} {data[n:n+6000]}')
           PY
