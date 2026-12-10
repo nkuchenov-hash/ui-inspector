@@ -3,12 +3,12 @@
 Filmstrips do not certify frame rate, touch or native motion.
 """
 import io, json, re, time
-from PIL import Image,ImageDraw
 from audit_results import result
 
 def capture_motion(page,scope,out,stem,cfg,enabled):
     specs=cfg.get("motion_evidence",[])
     if not specs:return []
+    from PIL import Image,ImageDraw
     route=scope.split(" @ ",1)[0]
     width=page.viewport_size["width"]
     rows=[]
