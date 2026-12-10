@@ -5,6 +5,10 @@ on:
     paths:
       - 'web/**'
       - 'design_review.py'
+      - 'golos_review_cycle.py'
+      - 'proposal_builder.py'
+      - 'revision_compare.py'
+      - 'examples/golos-surface-r2.json'
       - 'expert_review.py'
       - 'skill_review_context.py'
       - 'ai_cpu_review.py'
@@ -56,7 +60,50 @@ jobs:
       - run: npm ci --ignore-scripts --prefix inspector
       - run: python -m pip install -r inspector/requirements.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Retrieve verified baseline publication
+        id: previous
+        if: ${{ inputs.full-expert-review != true }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 48522936205
+          github-token: ${{ github.token }}
+          path: baseline-artifact
+      - name: Restore exact audited baseline when available
+        id: restore
+        if: ${{ steps.previous.outcome == 'success' && inputs.full-expert-review != true }}
+        run: |
+          set -euo pipefail
+          if ! git -C inspector fetch --depth=1 origin fdc97c2f96cab1b5096ff7bdf3ebe25bc153aaec; then exit 0; fi
+          if ! git -C inspector diff --quiet fdc97c2f96cab1b5096ff7bdf3ebe25bc153aaec HEAD -- inspector.py design_review.py expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry requirements.txt package-lock.json; then
+            echo "Audit engine changed; refreshing both baselines."
+            exit 0
+          fi
+          python - <<'PY'
+          import json,tarfile,shutil,os
+          from pathlib import Path
+          folder=Path("baseline-restored")
+          try:
+              with tarfile.open("baseline-artifact/artifact.tar","r:*") as archive:
+                  if any(not (m.isfile() or m.isdir()) for m in archive.getmembers()): raise ValueError("Unexpected archive member")
+                  archive.extractall(folder,filter="data")
+              for name,sha in [("golos-report.json","9032aacf2712e934595225cf48d27acad5b6c9cf"),("golos-r1-report.json","1d99e9e3a84f664886b393b2a557aa4609e8d85d")]:
+                  d=json.loads((folder/name).read_text(encoding="utf-8"))
+                  assert d["commit"]==sha and len(d["captures"])==110
+                  assert d["expert_review"]["total"]==110 and "design_review" in d
+              assert (folder/"proposal/index.html").is_file()
+          except Exception as error:
+              print("Cannot reuse baseline:",type(error).__name__)
+              shutil.rmtree(folder,ignore_errors=True)
+          else:
+              folder.rename("site")
+              shutil.copytree("inspector/web","site",dirs_exist_ok=True)
+              with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("reused=true\n")
+              print("Restored published baseline and R1 audit from successful run 48522936205.")
+          PY
       - name: Prepare isolated Surface test fixture
+        if: steps.restore.outputs.reused != 'true'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -92,6 +139,7 @@ jobs:
           print('Routes:',routes)
           PY
       - name: Run UI Inspector on latest Surface snapshot
+        if: steps.restore.outputs.reused != 'true'
         run: python inspector/ci_static.py project --site-directory golos-audit-fixture --out audit-report --scenarios
       - uses: actions/checkout@v4
         with:
@@ -100,6 +148,7 @@ jobs:
           path: proposal
           persist-credentials: false
       - name: Prepare isolated R1 test fixture
+        if: steps.restore.outputs.reused != 'true'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -135,6 +184,7 @@ jobs:
           print('Routes:',routes)
           PY
       - name: Run UI Inspector on R1 snapshot
+        if: steps.restore.outputs.reused != 'true'
         run: python inspector/ci_static.py proposal --site-directory golos-audit-fixture --out r1-report --scenarios
       - uses: actions/checkout@v4
         with:
@@ -167,6 +217,7 @@ jobs:
           python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install transformers==4.51.3
       - name: Visual review using pinned Skill guidance
+        if: steps.restore.outputs.reused != 'true'
         env:
           UI_INSPECTOR_REVIEW_ENDPOINT: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_ENDPOINT || '' }}
           UI_INSPECTOR_REVIEW_MODEL: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_MODEL || '' }}
@@ -181,6 +232,7 @@ jobs:
             python inspector/expert_review.py "$directory" --skills skills --out "$directory" --context inspector/web/golos-review-context.md "${args[@]}"
           done
       - name: Prepare public console evidence
+        if: steps.restore.outputs.reused != 'true'
         run: |
           python - <<'PY'
           import json,re,shutil
@@ -227,6 +279,18 @@ jobs:
           (dst/'proposal/index.html').write_text(html.replace('href="../"','href="https://nkuchenov-hash.github.io/kadr-public/golos/design/"'),encoding='utf-8')
           print('Public R1 captures:',len(captures))
           PY
+      - name: Build and re-inspect evidence-driven R2
+        env:
+          UI_INSPECTOR_REVIEW_ENDPOINT: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_ENDPOINT || '' }}
+          UI_INSPECTOR_REVIEW_MODEL: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_MODEL || '' }}
+          UI_INSPECTOR_REVIEW_KEY: ${{ inputs.full-expert-review && secrets.UI_INSPECTOR_REVIEW_KEY || '' }}
+          FULL_REVIEW: ${{ inputs.full-expert-review }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_XET: '1'
+        run: |
+          args=(--local-cpu)
+          if [[ "$FULL_REVIEW" == "true" ]]; then args=(--full-expert); fi
+          python inspector/golos_review_cycle.py --root proposal --site site --recipe inspector/examples/golos-surface-r2.json --out r2-report --skills skills "${args[@]}"
       - name: Test web console
         run: |
           python - <<'PY'
@@ -262,6 +326,15 @@ jobs:
                   assert page.locator('details').count()>0
                   page.locator('[data-tab=expert]').click()
                   assert page.get_by_text('apple-design',exact=True).count()>0
+                  page.locator('[data-tab=proposals]').click()
+                  page.get_by_role('button',name='Посмотреть аудит R2').wait_for()
+                  page.get_by_role('button',name='Посмотреть аудит R2').click()
+                  page.locator('[data-tab=lab]').click()
+                  page.wait_for_function("document.querySelector('img.capture').complete && document.querySelector('img.capture').naturalWidth>0")
+                  assert 'r2-evidence/' in page.locator('img.capture').get_attribute('src')
+                  page.locator('[data-tab=proposals]').click()
+                  assert page.get_by_role('link',name='Открыть новый интерактивный дизайн R2').count()==1
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'R2 comparison')
                   assert not errors,errors
                   page.close()
               browser.close()
