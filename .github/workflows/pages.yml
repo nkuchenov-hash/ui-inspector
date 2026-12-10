@@ -5,6 +5,7 @@ on:
     paths:
       - 'web/**'
       - 'design_review.py'
+      - 'golos_r3_review.py'
       - 'review_queue.py'
       - 'examples/golos-r1-visual-review.json'
       - 'golos_review_cycle.py'
@@ -298,6 +299,22 @@ jobs:
           python inspector/golos_review_cycle.py --root proposal --site site --recipe inspector/examples/golos-surface-r2.json --out r2-report --skills skills "${args[@]}"
       - name: Combine expert review and retest checklist
         run: python inspector/review_queue.py site --agent-review inspector/examples/golos-r1-visual-review.json
+      - uses: actions/checkout@v4
+        with:
+          repository: nkuchenov-hash/kadr-public
+          ref: f88eeab789950d5c7529e428c216f19bf85db3cf
+          path: r3
+          persist-credentials: false
+      - name: Re-inspect screen-level Surface R3
+        env:
+          UI_INSPECTOR_REVIEW_ENDPOINT: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_ENDPOINT || '' }}
+          UI_INSPECTOR_REVIEW_MODEL: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_MODEL || '' }}
+          UI_INSPECTOR_REVIEW_KEY: ${{ inputs.full-expert-review && secrets.UI_INSPECTOR_REVIEW_KEY || '' }}
+          FULL_REVIEW: ${{ inputs.full-expert-review }}
+        run: |
+          args=()
+          if [[ "$FULL_REVIEW" == "true" ]]; then args=(--full-expert); fi
+          python inspector/golos_r3_review.py --root r3 --site site --out r3-report --skills skills --review inspector/examples/golos-r1-visual-review.json "${args[@]}"
       - name: Test web console
         run: |
           python - <<'PY'
@@ -345,6 +362,15 @@ jobs:
                   page.locator('#revision').select_option('r1')
                   page.locator('[data-tab=improvements]').click()
                   assert page.locator('details').count()>0
+                  page.locator('[data-tab=proposals]').click()
+                  page.get_by_role('button',name='Посмотреть аудит R3').wait_for()
+                  assert page.locator('.reviewPair img').count()==2
+                  page.wait_for_function("Array.from(document.querySelectorAll('.reviewPair img')).every(i=>i.complete&&i.naturalWidth>0)")
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'R3 comparison')
+                  page.get_by_role('button',name='Посмотреть аудит R3').click()
+                  page.locator('[data-tab=lab]').click()
+                  page.wait_for_function("document.querySelector('img.capture').complete && document.querySelector('img.capture').naturalWidth>0")
+                  assert 'r3-evidence/' in page.locator('img.capture').get_attribute('src')
                   assert not errors,errors
                   page.close()
               browser.close()
