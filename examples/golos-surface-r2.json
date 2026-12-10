@@ -1,0 +1,33 @@
+{
+  "source_commit": "1d99e9e3a84f664886b393b2a557aa4609e8d85d",
+  "source_sha256": "c3b82f9a534c69bdffdbd281873519aa8005056a2f4a7cde0660a7ed68e4d8d0",
+  "changes": [
+    {
+      "id": "type-system",
+      "rule": "DESIGN.TYPE",
+      "source": "impeccable / ui-ux-pro-max",
+      "scope_regex": "tab=(record|call|settings|history|models|logs)",
+      "before": "Measured labels below 12px; secondary labels compete with essential information at small sizes.",
+      "after": "Unify secondary typography, give real controls and values readable sizes, keep compact metadata distinct.",
+      "css": ".app.studio .keyFoot,.app.studio .keyFoot kbd,.app.studio .surfaceKeys .keyFoot,.app.studio .surfaceKeys .keyFoot kbd,.app.studio .surfaceKeys .keyLabel,.app.studio .scenarioCopy small,.app.studio .scenarioCopy strong,.app.studio .setting small,.app.studio .studioCount{font-size:12px!important;line-height:1.35}.app.studio .surfaceMode select{font-size:16px!important;line-height:1.3}.app.studio .surfaceText textarea{line-height:1.55}.app.studio .surfaceKeys .keyValue{font-size:clamp(16px,2.1vw,22px);line-height:1.2;overflow-wrap:anywhere}.app.studio.phone .surfaceKeys .keyValue{font-size:16px;letter-spacing:-.25px}.app.studio .setting strong{line-height:1.35}.app.studio .setting small{max-width:48ch}"
+    },
+    {
+      "id": "motion-discipline",
+      "rule": "DESIGN.MOTION",
+      "source": "apple-design / review-animations / emil-design-eng",
+      "scope_regex": "tab=",
+      "before": "Measured broad, layout or slow transitions on interactive elements.",
+      "after": "Use specific short color, border and shadow transitions only; preserve stationary tile geometry and remove decorative movement on reduced-motion devices.",
+      "css": ".app.studio button,.app.studio select,.app.studio input,.app.studio a{transition-property:background-color,border-color,color,box-shadow!important;transition-duration:120ms!important;transition-timing-function:cubic-bezier(.23,1,.32,1)!important}.app.studio .surfaceKey,.app.studio .surfaceKey:hover,.app.studio .surfaceKey:active{transform:none!important}.app.studio .surfaceKey:active{outline:2px solid #78a7f2;outline-offset:-3px}.app.studio :is(button,input,select,textarea,a):focus-visible{outline:2px solid #4f87e7!important;outline-offset:2px}@media(prefers-reduced-motion:reduce){.app.studio *,.app.studio *:before,.app.studio *:after{animation-duration:0.001ms!important;transition-duration:0s!important;scroll-behavior:auto!important}}"
+    },
+    {
+      "id": "mobile-controls",
+      "rule": "DESIGN.TARGETS",
+      "source": "mobile-native / ui-ux-pro-max",
+      "scope_regex": " @ (360|390)px",
+      "before": "Measured enabled mobile controls smaller than 44 CSS px in one dimension.",
+      "after": "Make mobile actionable rows, editor actions and settings inputs easier to touch without enlarging desktop tiles.",
+      "css": ".app.studio.phone .main :is(button,select,input:not([type=checkbox])){min-height:44px}.app.studio.phone .main .surfaceKey{min-height:0}.app.studio.phone .studioDocHead .actions button{min-width:44px;padding-inline:8px;font-size:12px!important}.app.studio.phone .settings .setting{min-height:56px}.app.studio.phone .main .setting input[type=checkbox]{width:44px;height:28px}.app.studio.phone .main .setting input[type=checkbox]:after{top:5px}.app.studio.phone .main .settings select,.app.studio.phone .main input:not([type=checkbox]){font-size:16px!important}.app.studio.phone .mobileNav button{min-height:44px;min-width:44px}"
+    }
+  ]
+}
