@@ -26,3 +26,15 @@ class DesignChecklistTests(unittest.TestCase):
             rows=capture_design(p,"record",Path(tmp),"0-390",True,{"geometry_checks":[{"id":"PREF.SQUARE","selector":"button","kind":"square","tolerance":2}]})
             self.assertTrue(any(x["id"]=="PREF.SQUARE" and x["status"]=="PASS" for x in rows))
             b.close()
+
+    def test_local_press_probe(self):
+        from playwright.sync_api import sync_playwright
+        with TemporaryDirectory() as tmp,sync_playwright() as pw:
+            b=pw.chromium.launch()
+            p=b.new_page(viewport={"width":800,"height":700})
+            p.set_content('<style>button{width:100px;height:60px}button:active{background:blue}button:focus-visible{outline:2px solid red}@media(prefers-reduced-motion:reduce){button{transition:none}}</style><button onclick="document.body.dataset.clicked=1">Test</button>')
+            rows=capture_design(p,"record",Path(tmp),"0-800",False,{"interaction_selector":"button"},allow_interactions=True)
+            self.assertTrue(any(x["id"]=="DESIGN.PRESS" and x["status"]=="REVIEW" for x in rows))
+            self.assertTrue(any(x["id"]=="DESIGN.REDUCED" and x["status"]=="PASS" for x in rows))
+            self.assertIsNone(p.locator("body").get_attribute("data-clicked"))
+            b.close()
