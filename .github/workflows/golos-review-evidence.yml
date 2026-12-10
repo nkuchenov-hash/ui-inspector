@@ -1,0 +1,49 @@
+name: Public GOLOS visual review evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/golos-review-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 48522936205
+          github-token: ${{ github.token }}
+          path: published
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'Pillow>=11.3,<13'
+      - name: Produce compact review evidence for public prototype only
+        run: |
+          python - <<'PY'
+          import base64,io,json,tarfile,hashlib
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          with tarfile.open('published/artifact.tar','r:*') as archive:
+              archive.extractall('site',filter='data')
+          site=Path('site')
+          d=json.loads((site/'golos-r1-report.json').read_text(encoding='utf-8'))
+          assert d['commit']=='1d99e9e3a84f664886b393b2a557aa4609e8d85d'
+          for i,record in enumerate(d['captures']):
+              scope=record['scope']
+              if not scope.endswith(' @ 1280px') or 'theme=dark' not in scope:continue
+              file=site/'r1-evidence'/record['file']
+              with Image.open(file) as original:
+                  im=original.convert('RGB')
+                  im.thumbnail((1280,900))
+                  buffer=io.BytesIO()
+                  im.save(buffer,format='JPEG',quality=78,optimize=True)
+              data=base64.b64encode(buffer.getvalue()).decode()
+              print('EVIDENCE_META '+json.dumps({'id':i,'scope':scope,'file':record['file'],'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}))
+              for n in range(0,len(data),6000):
+                  print(f'EVIDENCE_DATA {i} {data[n:n+6000]}')
+          PY
