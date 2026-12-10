@@ -74,7 +74,7 @@ jobs:
               keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
               if keys:
                   routes=[r for r in routes if 'tab=settings' not in r]+['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
-          cfg={'name':'GOLOS Surface','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
+          cfg={'name':'GOLOS Surface','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
           (root/'ui-inspector.json').write_text(json.dumps(cfg,ensure_ascii=False),encoding='utf-8')
           print('Source SHA256:',hashlib.sha256(html.encode()).hexdigest())
           print('Routes:',routes)
@@ -117,7 +117,7 @@ jobs:
               keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
               if keys:
                   routes=[r for r in routes if 'tab=settings' not in r]+['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
-          cfg={'name':'GOLOS Surface R1','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
+          cfg={'name':'GOLOS Surface R1','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
           (root/'ui-inspector.json').write_text(json.dumps(cfg,ensure_ascii=False),encoding='utf-8')
           print('Source SHA256:',hashlib.sha256(html.encode()).hexdigest())
           print('Routes:',routes)
@@ -143,7 +143,11 @@ jobs:
                   (dst/'evidence').mkdir(exist_ok=True)
                   shutil.copyfile(src/name,dst/'evidence'/name)
                   captures.append({'file':name,'scope':row['scope']})
-          public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures}
+          for measure in src.glob('design-*.json'):
+              if re.fullmatch(r'design-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
+                  (dst/'evidence').mkdir(exist_ok=True)
+                  shutil.copyfile(measure,dst/'evidence'/measure.name)
+          public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures,'design_review':report['design_review']}
           (dst/'golos-report.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
           print('Public GOLOS captures:',len(captures))
           src=Path('r1-report')
@@ -156,7 +160,11 @@ jobs:
                   (dst/'r1-evidence').mkdir(exist_ok=True)
                   shutil.copyfile(src/name,dst/'r1-evidence'/name)
                   captures.append({'file':name,'scope':row['scope']})
-          public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures}
+          for measure in src.glob('design-*.json'):
+              if re.fullmatch(r'design-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
+                  (dst/'r1-evidence').mkdir(exist_ok=True)
+                  shutil.copyfile(measure,dst/'r1-evidence'/measure.name)
+          public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures,'design_review':report['design_review']}
           (dst/'golos-r1-report.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
           (dst/'proposal').mkdir(exist_ok=True)
           html=Path('proposal/golos/design/r1/index.html').read_text(encoding='utf-8')
@@ -180,7 +188,7 @@ jobs:
                   page.on('pageerror',lambda e: errors.append(str(e)))
                   page.goto(f'http://127.0.0.1:{server.server_port}/')
                   page.wait_for_function("document.querySelector('#coverage').textContent.startsWith('Опубликованы')")
-                  for tab in ('projects','audits','violations','lab','proposals','history','releases'):
+                  for tab in ('projects','audits','violations','checklist','improvements','lab','proposals','history','releases'):
                       page.locator('[data-tab='+tab+']').click()
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,tab)
                   page.locator('[data-tab=lab]').click()
@@ -192,6 +200,10 @@ jobs:
                   page.locator('[data-tab=lab]').click()
                   page.wait_for_function("document.querySelector('img.capture').complete && document.querySelector('img.capture').naturalWidth>0")
                   assert 'r1-evidence/' in page.locator('img.capture').get_attribute('src')
+                  page.locator('[data-tab=checklist]').click()
+                  assert page.get_by_text('apple-design',exact=True).count()>0
+                  page.locator('[data-tab=improvements]').click()
+                  assert page.locator('details').count()>0
                   assert not errors,errors
                   page.close()
               browser.close()
