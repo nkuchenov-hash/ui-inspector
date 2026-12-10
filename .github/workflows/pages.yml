@@ -81,6 +81,49 @@ jobs:
           PY
       - name: Run UI Inspector on latest Surface snapshot
         run: python inspector/ci_static.py project --site-directory golos-audit-fixture --out audit-report
+      - uses: actions/checkout@v4
+        with:
+          repository: nkuchenov-hash/kadr-public
+          ref: 1d99e9e3a84f664886b393b2a557aa4609e8d85d
+          path: proposal
+          persist-credentials: false
+      - name: Prepare isolated R1 test fixture
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          root=Path('proposal')
+          source=root/'golos/design/r1/index.html'
+          html=source.read_text(encoding='utf-8')
+          marker="render();\n</script></html>"
+          assert html.count(marker)==1, 'Prototype initialization changed'
+          fixture=root/'golos-audit-fixture'
+          fixture.mkdir(exist_ok=True)
+          # Only the initial view is selected; all production rendering and styles remain intact.
+          init="""
+          const auditParams=new URLSearchParams(location.search);
+          skin='studio';mode=auditParams.get('theme')==='light'?'light':'dark';
+          phone=innerWidth<600;tab=auditParams.get('tab')||'record';
+          if(tab==='settings')section=auditParams.get('section')||'interface';
+          render();
+          </script></html>"""
+          (fixture/'index.html').write_text(html.replace(marker,init),encoding='utf-8')
+          routes=['/?tab='+tab+'&theme='+theme for theme in ['light','dark'] for tab in ['record','call','history','models','logs']]
+          routes += ['/?tab=settings&theme='+theme+'&section='+section for theme in ['light','dark'] for section in ['interface','record','audio','post','app','about']]
+          # Settings keys are validated from the actual source in a separate preflight below.
+          import re
+          match=re.search(r'(?:const|let) sections\s*=\s*\{([^}]+)\}',html)
+          if match:
+              keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
+              if keys:
+                  routes=[r for r in routes if 'tab=settings' not in r]+['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
+          cfg={'name':'GOLOS Surface R1','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
+          (root/'ui-inspector.json').write_text(json.dumps(cfg,ensure_ascii=False),encoding='utf-8')
+          print('Source SHA256:',hashlib.sha256(html.encode()).hexdigest())
+          print('Routes:',routes)
+          PY
+      - name: Run UI Inspector on R1 snapshot
+        run: python inspector/ci_static.py proposal --site-directory golos-audit-fixture --out r1-report
       - name: Prepare public console evidence
         run: |
           python - <<'PY'
@@ -103,6 +146,22 @@ jobs:
           public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures}
           (dst/'golos-report.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
           print('Public GOLOS captures:',len(captures))
+          src=Path('r1-report')
+          report=json.loads((src/'report.json').read_text(encoding='utf-8'))
+          checks=[]; captures=[]
+          for row in report.get('checks',[]):
+              checks.append({k:str(row.get(k,'')) for k in ('id','status','scope','message')})
+              name=row.get('evidence','')
+              if row.get('id')=='WEB.HTTP' and row.get('status')=='PASS' and re.fullmatch(r'screen-\d+-\d+(?:-[a-z-]+)?\.png',name) and (src/name).is_file():
+                  (dst/'r1-evidence').mkdir(exist_ok=True)
+                  shutil.copyfile(src/name,dst/'r1-evidence'/name)
+                  captures.append({'file':name,'scope':row['scope']})
+          public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures}
+          (dst/'golos-r1-report.json').write_text(json.dumps(public,ensure_ascii=False),encoding='utf-8')
+          (dst/'proposal').mkdir(exist_ok=True)
+          html=Path('proposal/golos/design/r1/index.html').read_text(encoding='utf-8')
+          (dst/'proposal/index.html').write_text(html.replace('href="../"','href="https://nkuchenov-hash.github.io/kadr-public/golos/design/"'),encoding='utf-8')
+          print('Public R1 captures:',len(captures))
           PY
       - name: Test web console
         run: |
@@ -121,12 +180,18 @@ jobs:
                   page.on('pageerror',lambda e: errors.append(str(e)))
                   page.goto(f'http://127.0.0.1:{server.server_port}/')
                   page.wait_for_function("document.querySelector('#coverage').textContent.startsWith('Опубликованы')")
-                  for tab in ('projects','audits','violations','lab','history','releases'):
+                  for tab in ('projects','audits','violations','lab','proposals','history','releases'):
                       page.locator('[data-tab='+tab+']').click()
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,tab)
                   page.locator('[data-tab=lab]').click()
                   page.locator('img.capture').wait_for()
                   assert page.locator('img.capture').evaluate('(img)=>img.complete && img.naturalWidth>0')
+                  page.locator('[data-tab=proposals]').click()
+                  page.get_by_role('button',name='Посмотреть аудит R1').wait_for()
+                  page.get_by_role('button',name='Посмотреть аудит R1').click()
+                  page.locator('[data-tab=lab]').click()
+                  page.wait_for_function("document.querySelector('img.capture').complete && document.querySelector('img.capture').naturalWidth>0")
+                  assert 'r1-evidence/' in page.locator('img.capture').get_attribute('src')
                   assert not errors,errors
                   page.close()
               browser.close()
