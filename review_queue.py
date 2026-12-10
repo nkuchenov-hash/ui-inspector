@@ -47,3 +47,43 @@ def integrate(report,expert):
     d["visual_coverage"]={"reviewed":expert.get("reviewed",0),"total":expert.get("total",0),"cpu_reviewed":expert.get("cpu_reviewed",0),"criteria":dict(coverage),"loaded_skills":sorted(sources),"unreviewed":max(0,expert.get("total",0)-expert.get("reviewed",0))}
     d["design_verdict"]="REVIEW REQUIRED"
     return report
+
+
+def attach_retest(before,comparison):
+    if comparison.get("before")!=before.get("commit"):
+        raise ValueError("Retest comparison belongs to a different baseline")
+    pairs={(r["id"],r["scope"]):r["state"] for r in comparison["items"]}
+    for item in before["design_review"]["improvements"]:
+        if item.get("origin")=="visual-review":
+            continue
+        outcomes=Counter()
+        for finding in item["findings"]:
+            state=pairs.get((item["id"],finding["scope"]),"COVERAGE CHANGED")
+            finding["retest_state"]=state
+            outcomes[state]+=1
+        item["retest_counts"]=dict(outcomes)
+        item["status"]="RESOLVED" if outcomes and outcomes["RESOLVED"]==sum(outcomes.values()) else "RETESTED — REVIEW REQUIRED"
+    return before
+
+def publish(site):
+    import json
+    from golos_review_cycle import restore_evidence
+    reports={}
+    for name in ("golos-report.json","golos-r1-report.json","golos-r2-report.json"):
+        path=site/name
+        if not path.is_file():continue
+        d=restore_evidence(json.loads(path.read_text(encoding="utf-8")))
+        if d.get("expert_review"):integrate(d,d["expert_review"])
+        reports[name]=d
+    comparison=site/"golos-r2-comparison.json"
+    if comparison.is_file() and "golos-r1-report.json" in reports:
+        attach_retest(reports["golos-r1-report.json"],json.loads(comparison.read_text(encoding="utf-8")))
+    for name,d in reports.items():
+        (site/name).write_text(json.dumps(d,ensure_ascii=False),encoding="utf-8")
+        print(name,"improvement items:",len(d["design_review"]["improvements"]))
+
+if __name__=="__main__":
+    import argparse
+    from pathlib import Path
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("site",type=Path);a=p.parse_args()
+    publish(a.site)
