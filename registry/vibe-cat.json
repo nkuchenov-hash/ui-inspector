@@ -1,0 +1,1139 @@
+{
+  "schemaVersion": 1,
+  "catalogUrl": "https://vibe-cat.ru/catalog/skills/",
+  "snapshotDate": "2026-12-10",
+  "families": [
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "repository": "pbakaus/impeccable",
+      "revision": "6b1eed9ab0ee4ae3b7257ed11024c70f91d5c607",
+      "license": "Apache-2.0",
+      "note": "",
+      "skills": [
+        {
+          "name": "impeccable",
+          "path": ".agents/skills/impeccable/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.COHERENCE",
+            "DESIGN.TASTE",
+            "VIBE.TYPE",
+            "VIBE.MOTION",
+            "A11Y.AXE"
+          ],
+          "refs": [
+            ".agents/skills/impeccable/reference/audit.md",
+            ".agents/skills/impeccable/reference/critique.md",
+            ".agents/skills/impeccable/reference/critique-rubric.md",
+            ".agents/skills/impeccable/reference/craft-floor.md",
+            ".agents/skills/impeccable/reference/foundations.md",
+            ".agents/skills/impeccable/reference/layout.md",
+            ".agents/skills/impeccable/reference/component-review.md",
+            ".agents/skills/impeccable/reference/typeset.md",
+            ".agents/skills/impeccable/reference/polish.md",
+            ".agents/skills/impeccable/reference/harden.md",
+            ".agents/skills/impeccable/reference/adapt.md",
+            ".agents/skills/impeccable/reference/animate.md",
+            ".agents/skills/impeccable/reference/optimize.md",
+            ".agents/skills/impeccable/reference/clarify.md",
+            ".agents/skills/impeccable/reference/distill.md",
+            ".agents/skills/impeccable/reference/shape.md",
+            ".agents/skills/impeccable/reference/colorize.md",
+            ".agents/skills/impeccable/reference/quieter.md",
+            ".agents/skills/impeccable/reference/bolder.md",
+            ".agents/skills/impeccable/reference/delight.md"
+          ],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "name": "UI UX Pro Max",
+      "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "revision": "eceaaca451febd5d6928f7edde90809ad20d7831",
+      "license": "MIT",
+      "note": "",
+      "skills": [
+        {
+          "name": "ui-ux-pro-max",
+          "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.COHERENCE",
+            "DESIGN.HIERARCHY",
+            "DESIGN.TARGETS",
+            "VIBE.TYPE",
+            "A11Y.AXE"
+          ],
+          "refs": [
+            ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+            ".claude/skills/ui-ux-pro-max/references/pro-rules.md"
+          ],
+          "why": ""
+        },
+        {
+          "name": "design",
+          "path": ".claude/skills/design/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "design-system",
+          "path": ".claude/skills/design-system/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "DESIGN.COHERENCE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "ui-styling",
+          "path": ".claude/skills/ui-styling/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "DESIGN.COHERENCE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "brand",
+          "path": ".claude/skills/brand/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "banner-design",
+          "path": ".claude/skills/banner-design/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "slides",
+          "path": ".claude/skills/slides/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "img2threejs",
+      "name": "img2threejs",
+      "repository": "img2threejs/img2threejs",
+      "revision": "fe2b55080d5413cfd7adfa46168e8afca69e493a",
+      "license": "Apache-2.0",
+      "note": "",
+      "skills": [
+        {
+          "name": "img2threejs",
+          "path": "SKILL.md",
+          "scope": "3d",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "video-shotcraft",
+      "name": "Video Shotcraft",
+      "repository": "Vincentwei1021/video-shotcraft",
+      "revision": "24243efc76d8b73f5d21345f3bd077eb68ad7777",
+      "license": "Apache-2.0",
+      "note": "",
+      "skills": [
+        {
+          "name": "video-shotcraft",
+          "path": "SKILL.md",
+          "scope": "video",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "diagram-design",
+      "name": "Diagram Design",
+      "repository": "cathrynlavery/diagram-design",
+      "revision": "aa60f283aebc6ed5bd9b9d45cc699f578def7397",
+      "license": "MIT",
+      "note": "",
+      "skills": [
+        {
+          "name": "diagram-design",
+          "path": "skills/diagram-design/SKILL.md",
+          "scope": "diagram",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": "Sound",
+      "repository": "mishanaer/sound",
+      "revision": "5642f509b8cf20176c25f0d237db79f45ebad182",
+      "license": "License not verified; read-only reference, do not redistribute or execute",
+      "note": "",
+      "skills": [
+        {
+          "name": "sound",
+          "path": "SKILL.md",
+          "scope": "sound",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "repository": "obra/superpowers",
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "note": "",
+      "skills": [
+        {
+          "name": "brainstorming",
+          "path": "skills/brainstorming/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "diagnosing-superpowers",
+          "path": "skills/diagnosing-superpowers/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "dispatching-parallel-agents",
+          "path": "skills/dispatching-parallel-agents/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "executing-plans",
+          "path": "skills/executing-plans/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "finishing-a-development-branch",
+          "path": "skills/finishing-a-development-branch/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "receiving-code-review",
+          "path": "skills/receiving-code-review/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "requesting-code-review",
+          "path": "skills/requesting-code-review/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "subagent-driven-development",
+          "path": "skills/subagent-driven-development/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "systematic-debugging",
+          "path": "skills/systematic-debugging/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "test-driven-development",
+          "path": "skills/test-driven-development/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "using-git-worktrees",
+          "path": "skills/using-git-worktrees/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "using-superpowers",
+          "path": "skills/using-superpowers/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "verification-before-completion",
+          "path": "skills/verification-before-completion/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "writing-plans",
+          "path": "skills/writing-plans/SKILL.md",
+          "scope": "process",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "writing-skills",
+          "path": "skills/writing-skills/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "design-taste",
+      "name": "Design Taste",
+      "repository": "madebymustafa/design-taste",
+      "revision": "c4a6bff0871eb4b15371b0e7d2751628b0ed4608",
+      "license": "MIT",
+      "note": "All 24 skills. The project's approved design takes precedence over alternate genre packs.",
+      "skills": [
+        {
+          "name": "design-taste",
+          "path": "skills/design-taste/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.COHERENCE",
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-design-review",
+          "path": "skills/taste-design-review/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.COHERENCE",
+            "DESIGN.PRESS",
+            "VIBE.TYPE",
+            "VIBE.LABEL",
+            "A11Y.AXE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-typography",
+          "path": "skills/taste-typography/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TYPE",
+            "DESIGN.TYPE",
+            "DESIGN.CLIP"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-color",
+          "path": "skills/taste-color/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.COHERENCE",
+            "VIBE.TOKEN",
+            "A11Y.AXE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-motion",
+          "path": "skills/taste-motion/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.MOTION",
+            "DESIGN.REDUCED",
+            "DESIGN.PRESS"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-accessibility",
+          "path": "skills/taste-accessibility/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.LABEL",
+            "A11Y.AXE",
+            "DESIGN.FOCUS",
+            "DESIGN.REDUCED"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-design-system",
+          "path": "skills/taste-design-system/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "DESIGN.SHAPE",
+            "DESIGN.COHERENCE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-ux-copy",
+          "path": "skills/taste-ux-copy/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.COPY",
+            "DESIGN.HIERARCHY"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-code-craft",
+          "path": "skills/taste-code-craft/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "VIBE.MOTION"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-code-review",
+          "path": "skills/taste-code-review/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "WEB.JS",
+            "VIBE.TOKEN",
+            "VIBE.LABEL"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-web-performance",
+          "path": "skills/taste-web-performance/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "WEB.CLS",
+            "VIBE.MOTION",
+            "WEB.IMAGES"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "brutalist-industrial",
+          "path": "skills/brutalist-industrial/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "cinematic-motion",
+          "path": "skills/cinematic-motion/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "corporate-trust",
+          "path": "skills/corporate-trust/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "dark-tech",
+          "path": "skills/dark-tech/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "editorial-minimal",
+          "path": "skills/editorial-minimal/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "japanese-minimal",
+          "path": "skills/japanese-minimal/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "neo-brutalism",
+          "path": "skills/neo-brutalism/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "playful-color",
+          "path": "skills/playful-color/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "quiet-luxury",
+          "path": "skills/quiet-luxury/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "retro-print",
+          "path": "skills/retro-print/SKILL.md",
+          "scope": "genre",
+          "rules": [
+            "DESIGN.TASTE"
+          ],
+          "refs": [],
+          "why": "Genre packs are alternatives, never simultaneous mandatory styles."
+        },
+        {
+          "name": "taste-brand-identity",
+          "path": "skills/taste-brand-identity/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-gsap",
+          "path": "skills/taste-gsap/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "taste-landing-page",
+          "path": "skills/taste-landing-page/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "skills-sh",
+      "name": "Skills.sh",
+      "repository": "vercel-labs/skills",
+      "revision": "2e23a462e251c5a93cb136196e6b01be07e3e748",
+      "license": "MIT",
+      "note": "Catalog/discovery tool, not a visual audit rule.",
+      "skills": [
+        {
+          "name": "find-skills",
+          "path": "skills/find-skills/SKILL.md",
+          "scope": "discovery",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "animate-text",
+      "name": "Animate Text · Pixel Point",
+      "repository": "pixel-point/animate-text",
+      "revision": "0f783e459d62d851b7e5308e0596fa5fbac00c7e",
+      "license": "See upstream terms",
+      "note": "",
+      "skills": [
+        {
+          "name": "animate-text",
+          "path": "skills/animate-text/SKILL.md",
+          "scope": "text-motion",
+          "rules": [
+            "VIBE.MOTION",
+            "DESIGN.REDUCED"
+          ],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "ui-skills",
+      "name": "UI Skills",
+      "repository": "ibelick/skills",
+      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "license": "MIT",
+      "note": "Upstream catalog ibelick/ui-skills now points to ibelick/skills.",
+      "skills": [
+        {
+          "name": "baseline-ui",
+          "path": "skills/baseline-ui/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.MOTION",
+            "VIBE.LABEL",
+            "VIBE.TYPE",
+            "DESIGN.SHAPE",
+            "DESIGN.HIERARCHY"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "improve-ui",
+          "path": "skills/improve-ui/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.COHERENCE",
+            "DESIGN.TASTE",
+            "DESIGN.HIERARCHY",
+            "VIBE.TOKEN"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "fixing-accessibility",
+          "path": "skills/fixing-accessibility/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "A11Y.AXE",
+            "VIBE.LABEL",
+            "DESIGN.FOCUS"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "fixing-motion-performance",
+          "path": "skills/fixing-motion-performance/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.MOTION",
+            "DESIGN.REDUCED",
+            "WEB.CLS"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "create-design-md",
+          "path": "skills/create-design-md/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "REPO.DESIGN.md"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "extract-taste",
+          "path": "skills/extract-taste/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.TASTE",
+            "DESIGN.REFERENCE"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "fixing-metadata",
+          "path": "skills/fixing-metadata/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.META"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "component-canvas",
+          "path": "skills/component-canvas/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "create-canvas",
+          "path": "skills/create-canvas/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "device-frames",
+          "path": "skills/device-frames/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "filming-software",
+          "path": "skills/filming-software/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "photographing-software",
+          "path": "skills/photographing-software/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "session-reels",
+          "path": "skills/session-reels/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "ui-skills-root",
+          "path": "skills/ui-skills-root/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "deslop",
+      "name": "Deslop",
+      "repository": "mishanaer/deslop",
+      "revision": "88ea8399ceb5f27e9721d88fea27f85671c74bdc",
+      "license": "License not verified; read-only reference, do not redistribute or execute",
+      "note": "",
+      "skills": [
+        {
+          "name": "sasha",
+          "path": "sasha/SKILL.md",
+          "scope": "russian-copy",
+          "rules": [
+            "VIBE.COPY"
+          ],
+          "refs": [
+            "sasha/references/01-principles.md",
+            "sasha/references/02-components.md",
+            "sasha/references/03-errors.md",
+            "sasha/references/04-typography.md",
+            "sasha/references/05-code-review.md",
+            "sasha/references/06-examples.md"
+          ],
+          "why": ""
+        },
+        {
+          "name": "serega-emotional",
+          "path": "serega/serega-emotional/SKILL.md",
+          "scope": "text-motion",
+          "rules": [
+            "VIBE.MOTION"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "serega-gentle",
+          "path": "serega/serega-gentle/SKILL.md",
+          "scope": "text-motion",
+          "rules": [
+            "VIBE.MOTION"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "primitives",
+          "path": "primitives/README.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.TOKEN",
+            "VIBE.TYPE",
+            "DESIGN.COHERENCE"
+          ],
+          "refs": [
+            "primitives/ICONS.md",
+            "primitives/TYPOGRAPHY.md",
+            "primitives/colors.md"
+          ],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic Skills",
+      "repository": "anthropics/skills",
+      "revision": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Per-skill license; source-only reference",
+      "note": "",
+      "skills": [
+        {
+          "name": "academy-guide",
+          "path": "skills/academy-guide/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "algorithmic-art",
+          "path": "skills/algorithmic-art/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "brand-guidelines",
+          "path": "skills/brand-guidelines/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "canvas-design",
+          "path": "skills/canvas-design/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "claude-api",
+          "path": "skills/claude-api/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "discernment-nudge",
+          "path": "skills/discernment-nudge/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "doc-coauthoring",
+          "path": "skills/doc-coauthoring/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "docx",
+          "path": "skills/docx/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "frontend-design",
+          "path": "skills/frontend-design/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.TASTE",
+            "VIBE.TYPE",
+            "VIBE.MOTION"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "internal-comms",
+          "path": "skills/internal-comms/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "mcp-builder",
+          "path": "skills/mcp-builder/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "pdf",
+          "path": "skills/pdf/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "pptx",
+          "path": "skills/pptx/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "skill-creator",
+          "path": "skills/skill-creator/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "slack-gif-creator",
+          "path": "skills/slack-gif-creator/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "theme-factory",
+          "path": "skills/theme-factory/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "web-artifacts-builder",
+          "path": "skills/web-artifacts-builder/SKILL.md",
+          "scope": "web",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "webapp-testing",
+          "path": "skills/webapp-testing/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "WEB.HTTP",
+            "WEB.JS",
+            "MOB-002"
+          ],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "xlsx",
+          "path": "skills/xlsx/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel Skills",
+      "repository": "vercel-labs/agent-skills",
+      "revision": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "license": "See upstream terms",
+      "note": "",
+      "skills": [
+        {
+          "name": "composition-patterns",
+          "path": "skills/composition-patterns/SKILL.md",
+          "scope": "react",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "deploy-to-vercel",
+          "path": "skills/deploy-to-vercel/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "react-best-practices",
+          "path": "skills/react-best-practices/SKILL.md",
+          "scope": "react",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "react-native-skills",
+          "path": "skills/react-native-skills/SKILL.md",
+          "scope": "react-native",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "react-view-transitions",
+          "path": "skills/react-view-transitions/SKILL.md",
+          "scope": "react",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "vercel-cli-with-tokens",
+          "path": "skills/vercel-cli-with-tokens/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "vercel-optimize",
+          "path": "skills/vercel-optimize/SKILL.md",
+          "scope": "task",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        },
+        {
+          "name": "web-design-guidelines",
+          "path": "skills/web-design-guidelines/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "VIBE.LABEL",
+            "VIBE.MOTION",
+            "VIBE.TYPE",
+            "VIBE.META",
+            "A11Y.AXE",
+            "DESIGN.FOCUS"
+          ],
+          "refs": [
+            "skills/web-design-guidelines/references/command.md"
+          ],
+          "why": ""
+        },
+        {
+          "name": "writing-guidelines",
+          "path": "skills/writing-guidelines/SKILL.md",
+          "scope": "copy",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "ip-as-logo",
+      "name": "IP as Logo",
+      "repository": "s1dashu/ip-as-logo-skill",
+      "revision": "6e808f31f30f6a358ccacc85cc145573de3f74a2",
+      "license": "See upstream terms",
+      "note": "",
+      "skills": [
+        {
+          "name": "ip-as-logo",
+          "path": "SKILL.md",
+          "scope": "brand",
+          "rules": [],
+          "refs": [],
+          "why": ""
+        }
+      ]
+    }
+  ],
+  "policy": "Read pinned source documents as data. No upstream scripts, no installation commands, no source text redistribution. Applicable skills need scoped evidence; no blanket approval. Scope decisions may be configured per project."
+}
