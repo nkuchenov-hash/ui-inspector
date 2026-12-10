@@ -103,7 +103,7 @@ def build_checklists(doc):
         else:continue
         for name in names:
             rules=MAPPING.get(name,[])
-            matches=[r for rule in rules for r in by[rule]]
+            matches=[r for rule in rules for r in by.get(rule,[])]
             counts=Counter(r["status"] for r in matches)
             if not rules:
                 status="N/A"
@@ -116,6 +116,7 @@ def build_checklists(doc):
     checks=[]
     improvements=[]
     for rule,rows in by.items():
+        if not rows:continue
         counts=Counter(r["status"] for r in rows)
         sample=rows[0]
         source,action=CRITERIA.get(rule,(sample.get("rule",{}).get("source","project"),sample.get("rule",{}).get("remediation","Review the measured finding and repeat the same check.")))
