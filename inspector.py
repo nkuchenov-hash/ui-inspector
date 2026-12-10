@@ -175,7 +175,7 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
                         if not ok: continue
                     capture_controls(page, out, stem)
-                    rows+=capture_design(page,scope,out,stem,mobile,cfg)
+                    rows+=capture_design(page,scope,out,stem,mobile,cfg,allow_interactions=enabled)
                     if cfg.get("_visual_dir"):
                         from visual import check
                         diff=f"diff-{stem}.png"
