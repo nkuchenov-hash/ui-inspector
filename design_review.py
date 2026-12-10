@@ -8,6 +8,7 @@ from vibe_catalog import RULES as VIBE_RULES
 
 # Curated, scoped interpretations of the pinned guidance, not upstream script execution.
 CRITERIA = {
+    "DESIGN.SELECT.CLIP": ("better-design / UI Skills", "Check selected and longest option against available native select text area; account for arrow and padding."),
     "DESIGN.CLIP": ("better-design", "Inspect visible text clipping; preserve content without hiding it."),
     "DESIGN.TYPE": ("ui-ux-pro-max", "Review text smaller than 12 CSS px; distinguish captions from essential labels."),
     "DESIGN.TARGETS": ("mobile-native", "Review interactive target sizes and spacing; prefer 44 CSS px on touch."),
@@ -28,12 +29,22 @@ MEASURE = """() => {
  const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth&&s.visibility==='visible'&&s.display!=='none'};
  const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/).slice(0,3).join('.'):'');
  const text=e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,100);
- const clipped=[],tiny=[],motion=[],targets=[],controls=[];
+ const clipped=[],tiny=[],motion=[],targets=[],controls=[],selects=[]; const canvas=document.createElement("canvas").getContext("2d");
  const canvas=document.createElement("canvas").getContext("2d");
  for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=switch],label,h1,h2,h3,p,span,small')){
   if(!visible(e))continue;
   const s=getComputedStyle(e),r=e.getBoundingClientRect(),label=text(e);
   const control=e.matches('button,a[href],input,select,textarea,[role=button],[role=switch]');
+  if(e.matches('select')&&e.options.length&&!e.multiple&&e.size<=1){
+   canvas.font=s.font||[s.fontStyle,s.fontWeight,s.fontSize,s.fontFamily].join(' ');
+   const px=v=>parseFloat(v)||0;
+   const arrow=s.appearance==='none'?0:Math.max(18,px(s.fontSize)*1.25);
+   const usable=e.clientWidth-px(s.paddingLeft)-px(s.paddingRight)-arrow;
+   const width=t=>canvas.measureText(t).width+Math.max(0,px(s.letterSpacing))*(t.length-1);
+   const selected=e.selectedOptions[0]?.textContent?.trim()||'';
+   const longest=Array.from(e.options).map(o=>o.textContent.trim()).sort((a,b)=>width(b)-width(a))[0]||'';
+   selects.push({element:name(e),selected,longest,usable:Math.round(usable),selectedWidth:Math.round(width(selected)),longestWidth:Math.round(width(longest)),maxWidth:s.maxWidth,clipped:width(selected)>usable+3,potential:width(longest)>usable+3});
+  }
   if(label&&e.children.length===0&&parseFloat(s.fontSize)<12)tiny.push({element:name(e),label,size:s.fontSize});
   if(label&&e.children.length===0&&e.clientWidth>0&&((e.scrollWidth-e.clientWidth>2&&['hidden','clip'].includes(s.overflowX))||(e.scrollHeight-e.clientHeight>2&&['hidden','clip'].includes(s.overflowY))))clipped.push({element:name(e),label,delta:[e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight],ellipsis:s.textOverflow==='ellipsis'});
   if(e.matches('select')&&e.selectedOptions.length&&canvas){const selected=e.selectedOptions[0].textContent.trim();canvas.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const available=e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)- (s.appearance==='none'?0:20);const needed=canvas.measureText(selected).width;if(needed>available+2)clipped.push({element:name(e),label:selected,delta:[Math.round(needed-available),0],kind:'selected option width estimate',ellipsis:false});}
@@ -45,7 +56,7 @@ MEASURE = """() => {
   const bad=active.filter(x=>x.property==='all'||['width','height','margin','padding','top','left'].includes(x.property)||x.ms>300);
   if(bad.length)motion.push({element:name(e),label,transitions:bad});
  }
- return {clipped:clipped.slice(0,80),tiny:tiny.slice(0,80),targets:targets.slice(0,80),motion:motion.slice(0,80),controls:controls.slice(0,120),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+ return {selects:selects.slice(0,80),clipped:clipped.slice(0,80),tiny:tiny.slice(0,80),targets:targets.slice(0,80),motion:motion.slice(0,80),controls:controls.slice(0,120),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
 }"""
 
 
@@ -127,6 +138,10 @@ def capture_design(page, scope, out, stem, mobile, cfg, allow_interactions=False
     for rule,key,label in (("DESIGN.CLIP","clipped","potentially clipped leaf labels"),("DESIGN.TYPE","tiny","leaf labels below 12px"),("DESIGN.MOTION","motion","controls with broad, layout or slow transitions")):
         values=d[key]
         rows.append(result(rule,"REVIEW" if values else "PASS",f"{len(values)} {label}; {', '.join(x['element'] for x in values[:5])}",evidence,scope,"advisory"))
+    selects=d["selects"]
+    clipped=[x for x in selects if x["clipped"]]
+    potential=[x for x in selects if x["potential"]]
+    rows.append(result("DESIGN.SELECT.CLIP","REVIEW" if clipped or potential else "PASS" if selects else "N/A",f"{len(clipped)} selected values and {len(potential)} longest choices may exceed text area (native arrow allowance); {len(selects)} selects inspected. "+", ".join(x["element"]+" ("+x["selected"]+")" for x in clipped[:4]),evidence,scope,"advisory"))
     if mobile:
         rows.append(result("DESIGN.TARGETS","REVIEW" if d["targets"] else "PASS",f"{len(d['targets'])} measured controls below 44px in either dimension",evidence,scope,"advisory"))
     if allow_interactions and cfg.get("interaction_selector"):

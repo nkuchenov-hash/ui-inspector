@@ -1,0 +1,8 @@
+{
+  "before": "1d99e9e3a84f664886b393b2a557aa4609e8d85d",
+  "after": "f88eeab789950d5c7529e428c216f19bf85db3cf",
+  "decision": "REJECT",
+  "date": "2026-12-10",
+  "source": "Project owner feedback in GOLOS conversation; not a blind model review.",
+  "reason": "Потеря цельности оптических плиток, скученная таблица моделей, тяжеловесные блоки настроек, обрезанные значения селекторов, неудовлетворительные мелкие контролы и движение. R1 остаётся базой сравнения."
+}

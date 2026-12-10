@@ -737,6 +737,25 @@
         "native",
         "expo"
       ]
+    },
+    {
+      "id": "DESIGN.SELECT.CLIP",
+      "description": "Selected native select text fits the control",
+      "source": "better-design / UI Skills",
+      "category": "design",
+      "severity": "advisory",
+      "method": "browser text measurement with native arrow allowance",
+      "pass_criterion": "Selected and longest option widths fit estimated available area",
+      "evidence": "Screenshot and measured widths",
+      "remediation": "Inspect actual select clipping; remove conflicting max-width and align the control to its content.",
+      "tests": [
+        "test_select_clipping"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
     }
   ]
 }

@@ -5,6 +5,8 @@ on:
     paths:
       - 'web/**'
       - 'design_review.py'
+      - 'visual_gate.py'
+      - 'examples/golos-r3-owner-decision.json'
       - 'design_gate.py'
       - 'publish_design_gate.py'
       - 'vibe_catalog.py'
@@ -28,6 +30,10 @@ on:
         description: Use an explicitly configured visual model provider for all public captures (may incur costs)
         type: boolean
         default: false
+      visual-call-limit:
+        description: Explicit maximum paid vision requests for independent and Skill-specific reviews (0 = no remote requests)
+        type: number
+        default: 0
 permissions:
   contents: read
   pages: write
@@ -77,7 +83,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: github-pages
-          run-id: 48570315664
+          run-id: 48571314619
           github-token: ${{ github.token }}
           path: baseline-artifact
       - name: Restore exact audited baseline when available
@@ -85,8 +91,8 @@ jobs:
         if: ${{ steps.previous.outcome == 'success' && inputs.full-expert-review != true }}
         run: |
           set -euo pipefail
-          if ! git -C inspector fetch --depth=1 origin 12c5c23dd5cfd8cd9966c6b4a1911eb35a91e466; then exit 0; fi
-          if ! git -C inspector diff --quiet 12c5c23dd5cfd8cd9966c6b4a1911eb35a91e466 HEAD -- expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry/catalog.json registry/sources.json requirements.txt package-lock.json proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
+          if ! git -C inspector fetch --depth=1 origin b1bef8570763a6081c75c1a5c433f321832388ad; then exit 0; fi
+          if ! git -C inspector diff --quiet b1bef8570763a6081c75c1a5c433f321832388ad HEAD -- expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry/sources.json requirements.txt package-lock.json proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
             echo "Audit engine changed; refreshing both baselines."
             exit 0
           fi
@@ -324,6 +330,14 @@ jobs:
           python inspector/golos_r3_review.py --root r3 --site site --out r3-report --skills skills --review inspector/examples/golos-r1-visual-review.json "${args[@]}"
       - name: Evaluate independent design promotion gate
         run: python inspector/publish_design_gate.py site
+      - name: Independent visual quality gate (evidence publication is not approval)
+        env:
+          UI_INSPECTOR_REVIEW_ENDPOINT: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_ENDPOINT || '' }}
+          UI_INSPECTOR_REVIEW_MODEL: ${{ inputs.full-expert-review && vars.UI_INSPECTOR_REVIEW_MODEL || '' }}
+          UI_INSPECTOR_REVIEW_KEY: ${{ inputs.full-expert-review && secrets.UI_INSPECTOR_REVIEW_KEY || '' }}
+          CALL_LIMIT: ${{ inputs.visual-call-limit || 0 }}
+        run: |
+          python inspector/visual_gate.py --site site --skills skills --owner inspector/examples/golos-r3-owner-decision.json --context inspector/web/golos-review-context.md --limit "$CALL_LIMIT" --allow-remote
       - name: Test web console
         run: |
           python - <<'PY'
@@ -387,6 +401,7 @@ jobs:
                   page.locator('[data-tab=screens]').click()
                   page.wait_for_function("document.querySelectorAll('.reviewPair img').length===2 && Array.from(document.querySelectorAll('.reviewPair img')).every(i=>i.complete&&i.naturalWidth>0)")
                   assert page.locator('.screenFinding').count()>0
+                  page.get_by_text('Допуск R3: Отклонён',exact=True).wait_for()
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'screen analysis')
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'Vibe Cat skills')
                   assert not errors,errors
