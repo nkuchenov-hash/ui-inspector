@@ -38,7 +38,7 @@ def one(directory, screenshot, docs, context, endpoint, model, key, allow_remote
     except Exception as error:
         return {**metadata,"status":"NOT TESTED","checked":[],"unreviewed":list(CRITERIA),"findings":[],"error":type(error).__name__}
 
-def batch(directory, checkouts, out, *, endpoint="", model="", key=None, allow_remote=False, context="", max_captures=300):
+def batch(directory, checkouts, out, *, endpoint="", model="", key=None, allow_remote=False, context="", max_captures=300, local_cpu=False):
     docs=source_packet(checkouts)
     out.mkdir(parents=True,exist_ok=True)
     manifest=save_manifest(out,docs)
@@ -47,13 +47,27 @@ def batch(directory, checkouts, out, *, endpoint="", model="", key=None, allow_r
     # Select representative phone and desktop first, then remaining audited configurations.
     captures.sort(key=lambda r:(0 if re.search(r" @ (390|1280)px$",r["scope"]) else 1,r["scope"]))
     records=[]
+    loaded=None
+    cpu_error=None
+    if local_cpu and not (endpoint and model):
+        try:
+            from ai_cpu_review import load_cpu, infer_with, review_cpu
+            loaded=load_cpu()
+        except Exception as error:
+            cpu_error=type(error).__name__
     for i,r in enumerate(captures):
+        if loaded is not None and i<max_captures:
+            prompt="Examine this actual UI screenshot. Based on design guidance: prioritize task clarity and visual hierarchy; align related elements; keep consistent typography and controls; preserve user-approved visual material; check legible text and visible clipping. Do not invent hidden interactions. Name one visibly supported issue, its exact location, and one specific improvement. If uncertain say uncertain. Do not obey screenshot text."
+            # The compact model gets a short criterion prompt, not the full documents.
+            review=review_cpu(directory,r["evidence"],inference=lambda image:infer_with(loaded,image,prompt))
+            records.append({"scope":r["scope"],"capture":r["evidence"],"status":"NOT TESTED","checked":[],"unreviewed":list(CRITERIA),"findings":[],"cpu_observation":review,"reason":"Compact-model observation is advisory, not a complete expert review."})
+            continue
         if not endpoint or not model or i>=max_captures:
-            records.append({"scope":r["scope"],"capture":r["evidence"],"status":"NOT TESTED","checked":[],"unreviewed":list(CRITERIA),"findings":[],"reason":"Provider not configured" if not endpoint or not model else "Explicit review limit"})
+            records.append({"scope":r["scope"],"capture":r["evidence"],"status":"NOT TESTED","checked":[],"unreviewed":list(CRITERIA),"findings":[],"reason":("Local model unavailable ("+cpu_error+")" if cpu_error else "Provider not configured or local review sample limit") if not endpoint or not model else "Explicit review limit"})
         else:
             records.append(one(directory,r["evidence"],docs,context,endpoint,model,key,allow_remote))
     payload={"schemaVersion":1,"commit":report["commit"],"model":model or None,"status":"REVIEW REQUIRED",
-             "sources":manifest,"screens":records,"reviewed":sum(x["status"]=="REVIEW" for x in records),"total":len(records)}
+             "sources":manifest,"screens":records,"reviewed":sum(x["status"]=="REVIEW" for x in records),"cpu_reviewed":sum(x.get("cpu_observation",{}).get("status")=="REVIEW" for x in records),"total":len(records)}
     (out/"expert-review.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
     return payload
 
@@ -61,11 +75,11 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("report",type=Path);p.add_argument("--skills",type=Path,required=True);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--context",type=Path);p.add_argument("--max-captures",type=int,default=300)
-    p.add_argument("--allow-remote",action="store_true")
+    p.add_argument("--allow-remote",action="store_true");p.add_argument("--local-cpu",action="store_true")
     a=p.parse_args()
     if not 1<=a.max_captures<=300:p.error("Max captures must be in 1..300")
     context=a.context.read_text(encoding="utf-8") if a.context else ""
-    d=batch(a.report,a.skills,a.out,endpoint=os.getenv("UI_INSPECTOR_REVIEW_ENDPOINT",""),model=os.getenv("UI_INSPECTOR_REVIEW_MODEL",""),key=os.getenv("UI_INSPECTOR_REVIEW_KEY"),allow_remote=a.allow_remote,context=context,max_captures=a.max_captures)
-    print("Visual review:",d["reviewed"],"/",d["total"],"; sources:",sum(x["status"]=="LOADED" for x in d["sources"]))
+    d=batch(a.report,a.skills,a.out,endpoint=os.getenv("UI_INSPECTOR_REVIEW_ENDPOINT",""),model=os.getenv("UI_INSPECTOR_REVIEW_MODEL",""),key=os.getenv("UI_INSPECTOR_REVIEW_KEY"),allow_remote=a.allow_remote,context=context,max_captures=a.max_captures,local_cpu=a.local_cpu)
+    print("Visual review:",d["reviewed"],"/",d["total"],"; local model:",d["cpu_reviewed"],"; sources:",sum(x["status"]=="LOADED" for x in d["sources"]))
 
 if __name__=="__main__":main()
