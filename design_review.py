@@ -44,7 +44,77 @@ MEASURE = """() => {
  return {clipped:clipped.slice(0,80),tiny:tiny.slice(0,80),targets:targets.slice(0,80),motion:motion.slice(0,80),controls:controls.slice(0,120),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
 }"""
 
-def capture_design(page, scope, out, stem, mobile, cfg):
+
+STATE = """e => {
+ const r=e.getBoundingClientRect();
+ const styles=p=>{const s=getComputedStyle(e,p);return {transform:s.transform,background:s.backgroundColor,boxShadow:s.boxShadow,filter:s.filter,opacity:s.opacity,outlineStyle:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineColor,transitionProperty:s.transitionProperty,transitionDuration:s.transitionDuration,animationName:s.animationName,animationDuration:s.animationDuration}};
+ return {rect:[r.x,r.y,r.width,r.height],focusVisible:e.matches(':focus-visible'),self:styles(null),before:styles('::before'),after:styles('::after')};
+}"""
+
+def interaction_probe(page, scope, selector, evidence, mobile):
+    """Only invoked for explicitly opted-in, isolated local fixtures. Never click."""
+    rows=[]; measurements=[]
+    if mobile:
+        return rows,measurements
+    targets=page.locator(selector)
+    for i in range(min(targets.count(),4)):
+        loc=targets.nth(i)
+        if not loc.is_visible() or loc.is_disabled():continue
+        box=loc.bounding_box()
+        if not box or box["x"]<0 or box["y"]<0 or box["x"]+box["width"]>page.viewport_size["width"] or box["y"]+box["height"]>page.viewport_size["height"]:continue
+        before=loc.evaluate(STATE)
+        entry={"selector":selector,"index":i,"before":before}
+        try:
+            # Keyboard modality followed by focus; this probes the visual ring,
+            # not keyboard traversal of all controls.
+            page.keyboard.press("Tab")
+            loc.focus()
+            entry["focus"]=loc.evaluate(STATE)
+            loc.evaluate("e=>e.blur()")
+            loc.hover(timeout=2000)
+            entry["hover"]=loc.evaluate(STATE)
+            page.mouse.down()
+            try:
+                entry["pressed"]=loc.evaluate(STATE)
+            finally:
+                # Release outside the button so no click action is invoked.
+                page.mouse.move(0,0)
+                page.mouse.up()
+            page.emulate_media(reduced_motion="reduce")
+            entry["reduced"]=loc.evaluate(STATE)
+            loc.hover(timeout=2000)
+            entry["reduced_hover"]=loc.evaluate(STATE)
+            page.mouse.move(0,0)
+        except Exception as error:
+            entry["error"]=type(error).__name__
+        finally:
+            page.emulate_media(reduced_motion="no-preference")
+        measurements.append(entry)
+    valid=[e for e in measurements if "error" not in e and "pressed" in e]
+    if not valid:
+        return rows,measurements
+    delta=lambda a,b:max(abs(x-y) for x,y in zip(a["rect"],b["rect"]))
+    paint=lambda s:tuple(s[p][k] for p in ("self","before","after") for k in ("transform","background","boxShadow","filter","opacity"))
+    changed=sum(paint(e["pressed"])!=paint(e["hover"]) for e in valid)
+    movement=max(max(delta(e["before"],e["hover"]),delta(e["hover"],e["pressed"])) for e in valid)
+    rows.append(result("DESIGN.PRESS","REVIEW",f"Immediate press-state style changed on {changed}/{len(valid)} controls; geometry delta {movement:.2f}px. Continuous gesture behavior not certified.",evidence,scope,"advisory"))
+    rings=sum(e["focus"]["focusVisible"] and (e["focus"]["self"]["outlineStyle"] not in ("none","hidden") or e["focus"]["self"]["boxShadow"]!=e["before"]["self"]["boxShadow"]) for e in valid)
+    rows.append(result("DESIGN.FOCUS","PASS" if rings==len(valid) else "REVIEW",f"Visible focus indicators measured on {rings}/{len(valid)} sampled controls; full tab order remains untested.",evidence,scope,"advisory"))
+    def moving_transitions(s):
+        props=[x.strip() for x in s["transitionProperty"].split(",")]
+        durations=[x.strip() for x in s["transitionDuration"].split(",")]
+        for i,p in enumerate(props):
+            if p not in ("all","transform","translate","scale","rotate","width","height","top","left","margin","padding"):continue
+            val=durations[i%len(durations)]
+            try:ms=float(val[:-2]) if val.endswith("ms") else float(val[:-1])*1000
+            except ValueError:continue
+            if ms>16:return True
+        return s["animationName"]!="none" and any(v.strip() not in ("0s","0ms") for v in s["animationDuration"].split(","))
+    reduced_bad=sum(any(moving_transitions(e["reduced_hover"][part]) for part in ("self","before","after")) or delta(e["reduced"],e["reduced_hover"])>1 for e in valid)
+    rows.append(result("DESIGN.REDUCED","REVIEW" if reduced_bad else "PASS",f"Reduced-motion moving-transition/geometry proxy: {reduced_bad}/{len(valid)} sampled controls need review. Physical/compositor behavior not tested.",evidence,scope,"advisory"))
+    return rows,measurements
+
+def capture_design(page, scope, out, stem, mobile, cfg, allow_interactions=False):
     d=page.evaluate(MEASURE)
     ref=f"design-{stem}.json"
     (out/ref).write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -55,7 +125,14 @@ def capture_design(page, scope, out, stem, mobile, cfg):
         rows.append(result(rule,"REVIEW" if values else "PASS",f"{len(values)} {label}; {', '.join(x['element'] for x in values[:5])}",evidence,scope,"advisory"))
     if mobile:
         rows.append(result("DESIGN.TARGETS","REVIEW" if d["targets"] else "PASS",f"{len(d['targets'])} measured controls below 44px in either dimension",evidence,scope,"advisory"))
+    if allow_interactions and cfg.get("interaction_selector"):
+        interaction_rows,probes=interaction_probe(page,scope,cfg["interaction_selector"],evidence,mobile)
+        rows.extend(interaction_rows)
+        d["interaction_probes"]=probes
+        (out/ref).write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
+    measured={r["id"] for r in rows}
     for rule in ("DESIGN.HIERARCHY","DESIGN.COHERENCE","DESIGN.TASTE","DESIGN.REFERENCE","DESIGN.PRESS","DESIGN.FOCUS","DESIGN.REDUCED","DESIGN.SHAPE"):
+        if rule in measured:continue
         rows.append(result(rule,"NOT TESTED",CRITERIA[rule][1]+" Expert/interaction verification required.",evidence,scope,"advisory"))
     # Project-specific geometric comparisons are configurable and read-only.
     for spec in cfg.get("geometry_checks",[]):
