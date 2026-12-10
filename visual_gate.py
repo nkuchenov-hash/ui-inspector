@@ -113,7 +113,27 @@ def verdict(pairs,required_scopes,skill_rows,required_skill_pairs,motion_rows,ow
     if not owner or owner.get("decision")!="ACCEPT":reasons.append("Owner approval not recorded")
     return {"status":"REJECTED" if reject else "BLOCKED" if reasons else "ELIGIBLE FOR PROMOTION","regressions":reject,"blockers":reasons,"technical_verdict":technical,"owner_decision":owner or None}
 
-def run(site,checkouts,*,endpoint="",model="",key=None,allow_remote=False,context="",owner=None,limit=0):
+def validate_assisted(review,before,after,bdir,adir):
+    if review.get("before")!=before["commit"] or review.get("after")!=after["commit"]:
+        raise ValueError("Assisted review revision mismatch")
+    rows=[]; seen=set()
+    for r in review["screens"]:
+        scope=r["scope"]
+        if scope in seen:raise ValueError("Duplicate assisted scope")
+        seen.add(scope)
+        a,_,ah=capture(before,bdir,scope);b,_,bh=capture(after,adir,scope)
+        if (a,b,ah,bh)!=(r["before_capture"],r["after_capture"],r["before_sha256"],r["after_sha256"]):
+            rows.append({"scope":scope,"status":"STALE","reason":"Screenshot digest mismatch; assessment not attached"})
+            continue
+        if set(r["axes"])!=set(AXES):raise ValueError("Missing assisted axis")
+        for axis in r["axes"].values():
+            if axis["state"] not in ("IMPROVED","REGRESSED","EQUAL","UNTESTED"):raise ValueError("Invalid assisted axis")
+            text_field(axis,"reason");text_field(axis,"location")
+        for k in ("preserve","alternative","extra"):text_field(r,k)
+        rows.append({**r,"status":"REVIEWED","review_kind":"ASSISTED_NOT_BLIND"})
+    return rows
+
+def run(site,checkouts,*,endpoint="",model="",key=None,allow_remote=False,context="",owner=None,limit=0,assisted=None):
     before=load(site/"golos-r1-report.json");after=load(site/"golos-r3-report.json")
     if owner and (owner.get("before")!=before["commit"] or owner.get("after")!=after["commit"]):raise ValueError("Owner decision revision mismatch")
     cfg={"platform":"web","catalog_capabilities":["russian-copy"]}
@@ -161,15 +181,16 @@ def run(site,checkouts,*,endpoint="",model="",key=None,allow_remote=False,contex
     if process:
         gate["blockers"].append("Development-process Skill execution evidence missing")
         if gate["status"]=="ELIGIBLE FOR PROMOTION":gate["status"]="BLOCKED"
+    assisted_pairs=validate_assisted(assisted,before,after,site/"r1-evidence",site/"r3-evidence") if assisted else []
     output={"schemaVersion":1,"before":before["commit"],"after":after["commit"],"provider_configured":bool(endpoint and model),"model":model or None,
-            "gate":gate,"pairs":pairs,"skill_reviews":skill_rows,"process_reviews":process,"motion":motion,
-            "coverage":{"paired":sum(r["status"]=="REVIEWED" for r in pairs),"pair_total":len(scopes),"skill_reviews":sum(r["status"]=="REVIEWED" for r in skill_rows),"skill_total":len(required),"process_total":len(process)}}
+            "gate":gate,"pairs":pairs,"assisted_pairs":assisted_pairs,"assisted_method":assisted.get("method","") if assisted else "", "assisted_sources":assisted.get("sources",[]) if assisted else [],"skill_reviews":skill_rows,"process_reviews":process,"motion":motion,
+            "coverage":{"assisted":sum(r["status"]=="REVIEWED" for r in assisted_pairs),"paired":sum(r["status"]=="REVIEWED" for r in pairs),"pair_total":len(scopes),"skill_reviews":sum(r["status"]=="REVIEWED" for r in skill_rows),"skill_total":len(required),"process_total":len(process)}}
     save(site/"golos-visual-gate.json",output)
     print("Visual promotion gate:",gate["status"],json.dumps(output["coverage"]))
     return output
 
 if __name__=="__main__":
     import argparse
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--site",type=Path,required=True);p.add_argument("--skills",type=Path,required=True);p.add_argument("--owner",type=Path);p.add_argument("--context",type=Path);p.add_argument("--limit",type=int,default=0);p.add_argument("--allow-remote",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--site",type=Path,required=True);p.add_argument("--skills",type=Path,required=True);p.add_argument("--owner",type=Path);p.add_argument("--context",type=Path);p.add_argument("--assisted",type=Path);p.add_argument("--limit",type=int,default=0);p.add_argument("--allow-remote",action="store_true");a=p.parse_args()
     if not 0<=a.limit<=3000:p.error("Explicit call limit must be 0..3000")
-    run(a.site,a.skills,endpoint=os.getenv("UI_INSPECTOR_REVIEW_ENDPOINT",""),model=os.getenv("UI_INSPECTOR_REVIEW_MODEL",""),key=os.getenv("UI_INSPECTOR_REVIEW_KEY"),allow_remote=a.allow_remote,context=a.context.read_text() if a.context else "",owner=load(a.owner) if a.owner else None,limit=a.limit)
+    run(a.site,a.skills,endpoint=os.getenv("UI_INSPECTOR_REVIEW_ENDPOINT",""),model=os.getenv("UI_INSPECTOR_REVIEW_MODEL",""),key=os.getenv("UI_INSPECTOR_REVIEW_KEY"),allow_remote=a.allow_remote,context=a.context.read_text() if a.context else "",owner=load(a.owner) if a.owner else None,limit=a.limit,assisted=load(a.assisted) if a.assisted else None)

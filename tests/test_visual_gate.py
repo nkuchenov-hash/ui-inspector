@@ -1,5 +1,5 @@
 import unittest
-from visual_gate import AXES, validate_pair, verdict
+from visual_gate import AXES, validate_pair, verdict, validate_assisted
 
 class VisualGateTests(unittest.TestCase):
     def pair(self,state="EQUAL"):
@@ -33,3 +33,18 @@ class VisualGateTests(unittest.TestCase):
             rows=capture_design(p,"record",Path(tmp),"1-800",False,{})
             self.assertTrue(any(r["id"]=="DESIGN.SELECT.CLIP" and r["status"]=="PASS" for r in rows))
             b.close()
+
+    def test_assisted_review_bound_to_exact_capture(self):
+        import hashlib
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            d=Path(tmp);(d/'screen-0-1280.png').write_bytes(b'capture')
+            h=hashlib.sha256(b'capture').hexdigest()
+            report={'commit':'a','captures':[{'scope':'record','file':'screen-0-1280.png'}]}
+            row={**self.pair(),'before_capture':'screen-0-1280.png','after_capture':'screen-0-1280.png','before_sha256':h,'after_sha256':h,'preserve':'original','alternative':'refine','extra':'inspect'}
+            review={'before':'a','after':'a','screens':[row]}
+            result=validate_assisted(review,report,report,d,d)
+            self.assertEqual(result[0]['review_kind'],'ASSISTED_NOT_BLIND')
+            row['after_sha256']='bad'
+            self.assertEqual(validate_assisted(review,report,report,d,d)[0]['status'],'STALE')

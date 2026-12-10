@@ -6,6 +6,7 @@ on:
       - 'web/**'
       - 'design_review.py'
       - 'visual_gate.py'
+      - 'examples/golos-r1-r3-comparative-review.json'
       - 'motion_evidence.py'
       - 'examples/golos-r3-owner-decision.json'
       - 'design_gate.py'
@@ -329,6 +330,25 @@ jobs:
           args=()
           if [[ "$FULL_REVIEW" == "true" ]]; then args=(--full-expert); fi
           python inspector/golos_r3_review.py --root r3 --site site --out r3-report --skills skills --review inspector/examples/golos-r1-visual-review.json "${args[@]}"
+      - name: Verify R3 diagnostic coverage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('site/golos-r3-report.json').read_text())
+          checks=r['checks']
+          assert len(r['captures'])==110
+          assert not any(c['id']=='WEB.SCREEN' and c['status']=='NOT TESTED' for c in checks), 'Incomplete browser diagnostic'
+          select=[c for c in checks if c['id']=='DESIGN.SELECT.CLIP']
+          assert select, 'Select diagnostic not executed'
+          print('Select diagnostics:',len(select),'Review:',sum(c['status']=='REVIEW' for c in select))
+          for c in select:
+              if 'tab=settings' in c['scope'] and 'theme=dark' in c['scope'] and c['scope'].endswith('1280px'):
+                  print(c['scope'],c['status'],c['message'][:300])
+          motion=[c for c in checks if c['id']=='DESIGN.MOTION.EVIDENCE']
+          print('Motion evidence checks:',len(motion))
+          assert motion, 'Motion diagnostic not executed'
+          PY
       - name: Evaluate independent design promotion gate
         run: python inspector/publish_design_gate.py site
       - name: Independent visual quality gate (evidence publication is not approval)
@@ -338,7 +358,7 @@ jobs:
           UI_INSPECTOR_REVIEW_KEY: ${{ inputs.full-expert-review && secrets.UI_INSPECTOR_REVIEW_KEY || '' }}
           CALL_LIMIT: ${{ inputs.visual-call-limit || 0 }}
         run: |
-          python inspector/visual_gate.py --site site --skills skills --owner inspector/examples/golos-r3-owner-decision.json --context inspector/web/golos-review-context.md --limit "$CALL_LIMIT" --allow-remote
+          python inspector/visual_gate.py --site site --skills skills --owner inspector/examples/golos-r3-owner-decision.json --assisted inspector/examples/golos-r1-r3-comparative-review.json --context inspector/web/golos-review-context.md --limit "$CALL_LIMIT" --allow-remote
       - name: Test web console
         run: |
           python - <<'PY'
@@ -403,6 +423,7 @@ jobs:
                   page.wait_for_function("document.querySelectorAll('.reviewPair img').length===2 && Array.from(document.querySelectorAll('.reviewPair img')).every(i=>i.complete&&i.naturalWidth>0)")
                   assert page.locator('.screenFinding').count()>0
                   page.get_by_text('Допуск R3: Отклонён',exact=True).wait_for()
+                  page.get_by_text('Сравнительная ревизия ChatGPT',exact=True).wait_for()
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'screen analysis')
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'Vibe Cat skills')
                   assert not errors,errors
