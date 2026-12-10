@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'design_review.py'
+      - 'inspector.py'
+      - 'registry/**'
+      - 'tests/test_design_review.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
