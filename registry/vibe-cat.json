@@ -1133,7 +1133,42 @@
           "why": ""
         }
       ]
+    },
+    {
+      "id": "unslop",
+      "name": "Unslop",
+      "repository": "heydamir/unslop",
+      "revision": "8091f22aaf303843caf45528541f746b4767e3de",
+      "license": "CC-BY-4.0",
+      "note": "Damir Sokolovsky; priority independent supplement. Preserve approved brand/material and existing features. The nine passes are ordered, not automatic style overrides.",
+      "skills": [
+        {
+          "name": "unslop",
+          "path": "skills/unslop/SKILL.md",
+          "scope": "web",
+          "rules": [
+            "DESIGN.HIERARCHY",
+            "DESIGN.COHERENCE",
+            "DESIGN.TASTE",
+            "DESIGN.SHAPE",
+            "VIBE.TYPE",
+            "VIBE.TOKEN",
+            "VIBE.COPY",
+            "VIBE.MOTION"
+          ],
+          "refs": [
+            "skills/unslop/references/signs.md",
+            "skills/unslop/references/tokens.md",
+            "skills/unslop/references/visuals.md",
+            "skills/unslop/references/refs.md",
+            "skills/unslop/references/effects.md",
+            "skills/unslop/references/rtl.md",
+            "skills/unslop/references/cjk.md"
+          ],
+          "why": "Composition and craft pass; RTL/CJK instructions are conditional."
+        }
+      ]
     }
   ],
-  "policy": "Read pinned source documents as data. No upstream scripts, no installation commands, no source text redistribution. Applicable skills need scoped evidence; no blanket approval. Scope decisions may be configured per project."
+  "policy": "Read pinned source documents as data. No upstream scripts, no installation commands, no source text redistribution. Applicable skills need scoped evidence; no blanket approval. Scope decisions may be configured per project. Priority review: Impeccable and Unslop first; Design Taste and frontend-design next. All other Skills are considered by platform and actual task."
 }

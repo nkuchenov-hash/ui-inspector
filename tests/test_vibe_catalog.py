@@ -7,8 +7,8 @@ from vibe_catalog import catalog, build_coverage, entries, capture, RULES
 class CatalogTests(unittest.TestCase):
     def test_inventory_and_no_fake_coverage(self):
         c=catalog()
-        self.assertEqual(len(c["families"]),15)
-        self.assertEqual(len(list(entries(c))),100)
+        self.assertEqual(len(c["families"]),16)
+        self.assertEqual(len(list(entries(c))),101)
         report={"platform":"web","checks":[{"id":"VIBE.TYPE","status":"PASS","evidence":"screen.png","scope":"/"}]}
         with TemporaryDirectory() as tmp:
             d=build_coverage(report,{"catalog_capabilities":["russian-copy"]},tmp)

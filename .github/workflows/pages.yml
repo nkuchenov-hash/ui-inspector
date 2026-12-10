@@ -75,7 +75,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: github-pages
-          run-id: 48560666630
+          run-id: 48570315664
           github-token: ${{ github.token }}
           path: baseline-artifact
       - name: Restore exact audited baseline when available
@@ -83,8 +83,8 @@ jobs:
         if: ${{ steps.previous.outcome == 'success' && inputs.full-expert-review != true }}
         run: |
           set -euo pipefail
-          if ! git -C inspector fetch --depth=1 origin b3cf3fb2d9a67805146247712d25879bd994f642; then exit 0; fi
-          if ! git -C inspector diff --quiet b3cf3fb2d9a67805146247712d25879bd994f642 HEAD -- expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry/catalog.json registry/sources.json requirements.txt package-lock.json proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
+          if ! git -C inspector fetch --depth=1 origin 12c5c23dd5cfd8cd9966c6b4a1911eb35a91e466; then exit 0; fi
+          if ! git -C inspector diff --quiet 12c5c23dd5cfd8cd9966c6b4a1911eb35a91e466 HEAD -- expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry/catalog.json registry/sources.json requirements.txt package-lock.json proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
             echo "Audit engine changed; refreshing both baselines."
             exit 0
           fi
@@ -337,7 +337,7 @@ jobs:
                   page.on('pageerror',lambda e: errors.append(str(e)))
                   page.goto(f'http://127.0.0.1:{server.server_port}/')
                   page.wait_for_function("document.querySelector('#coverage').textContent.startsWith('Опубликованы')")
-                  for tab in ('projects','audits','violations','checklist','improvements','expert','lab','proposals','history','releases'):
+                  for tab in ('projects','audits','screens','violations','checklist','improvements','expert','lab','proposals','history','releases'):
                       page.locator('[data-tab='+tab+']').click()
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,tab)
                   page.locator('[data-tab=lab]').click()
@@ -379,6 +379,11 @@ jobs:
                   page.locator('[data-tab=skills]').click()
                   assert page.get_by_text('Design Taste · 24 Skills',exact=True).count()==1
                   assert page.get_by_text('Deslop · 4 Skills',exact=True).count()==1
+                  assert page.get_by_text('Unslop · 1 Skills',exact=True).count()==1
+                  page.locator('[data-tab=screens]').click()
+                  page.wait_for_function("document.querySelectorAll('.reviewPair img').length===2 && Array.from(document.querySelectorAll('.reviewPair img')).every(i=>i.complete&&i.naturalWidth>0)")
+                  assert page.locator('.screenFinding').count()>0
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'screen analysis')
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'Vibe Cat skills')
                   assert not errors,errors
                   page.close()

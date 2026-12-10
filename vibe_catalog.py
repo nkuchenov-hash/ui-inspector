@@ -190,6 +190,17 @@ def capture(page,scope,out,stem,cfg):
     rows.append(result("VIBE.META","PASS" if d["title"].strip() and d["lang"].strip() else "REVIEW","Document title and language declarations: "+("present" if d["title"].strip() and d["lang"].strip() else "missing or empty"),evidence,scope,"advisory"))
     return rows
 
+def priority(family,skill):
+    if family["id"] in ("impeccable","unslop"):return 1
+    if skill["name"] in ("design-taste","taste-design-review","frontend-design","improve-ui","baseline-ui"):return 2
+    return 3
+
+def review_phase(family,skill):
+    if skill["scope"]=="process":return "process"
+    if priority(family,skill)<=2:return "composition"
+    if skill["scope"] in ("copy","russian-copy"):return "copy"
+    return "specialist"
+
 def build_coverage(doc,cfg=None,cache=None):
     cfg=cfg or {};data=catalog();docs=source_documents(cache)
     by=defaultdict(list)
@@ -213,7 +224,7 @@ def build_coverage(doc,cfg=None,cache=None):
             executed=sum(r["executed"] for r in used)
             # Even a successful mapped probe is only one part of a Skill.
             status="N/A" if not selected else "NOT AVAILABLE" if loaded!=len(source_rows) else "PARTIAL" if executed else "NOT TESTED"
-            units.append({"name":s["name"],"scope":s["scope"],"applicable":selected,"reason":reason,
+            units.append({"name":s["name"],"scope":s["scope"],"applicable":selected,"reason":reason,"priority":priority(f,s),"phase":review_phase(f,s),
                           "status":status,"source_status":"LOADED" if loaded==len(source_rows) else "NOT AVAILABLE",
                           "sources":source_rows,"mapped_checks":used,"unverified":"Full source-specific review and remaining instructions are not certified."})
         result_families.append({"id":f["id"],"name":f["name"],"repository":f["repository"],"revision":f["revision"],"license":f["license"],"note":f.get("note",""),"skills":units})
@@ -230,10 +241,10 @@ def source_review_units(cfg,doc,cache=None):
     changing coverage. No source text is published by build_coverage.
     """
     docs=source_documents(cache)
-    for f,s in entries():
+    for f,s in sorted(entries(),key=lambda pair:(priority(*pair),pair[0]["id"],pair[1]["name"])):
         active,reason=applies(f,s,cfg,doc)
         if not active:continue
-        yield {"id":f["id"]+"/"+s["name"],"scope":s["scope"],"reason":reason,"rules":s["rules"],
+        yield {"id":f["id"]+"/"+s["name"],"scope":s["scope"],"reason":reason,"rules":s["rules"],"priority":priority(f,s),"phase":review_phase(f,s),
                "documents":[docs[(f["id"],f["revision"],path)] for path in [s["path"],*s.get("refs",[])]]}
 
 if __name__=="__main__":
