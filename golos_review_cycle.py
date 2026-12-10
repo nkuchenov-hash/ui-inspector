@@ -48,7 +48,7 @@ def config(html):
     if not match:raise ValueError("Settings inventory missing")
     keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
     routes+=['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
-    return {"name":"GOLOS Surface R2","platform":"web","routes":routes,"widths":[360,390,800,960,1280],
+    return {"name":"GOLOS Surface R2","platform":"web","catalog_root_selector":".app","catalog_capabilities":["russian-copy"],"routes":routes,"widths":[360,390,800,960,1280],
             "interaction_selector":".app .main button:not(:disabled), .app .main input[type=checkbox]",
             "geometry_checks":[{"id":"PREF.SURFACE.SQUARE","selector":".surfaceKeys>.surfaceKey","kind":"square","tolerance":2},
               {"id":"PREF.SURFACE.PEERS","selector":".surfaceKeys>.surfaceKey","kind":"equal-size","tolerance":2}],
@@ -97,8 +97,8 @@ def run(root,site,recipe_path,out,skills=None,local_cpu=False,full_expert=False)
         if row["id"]=="WEB.HTTP" and row["status"]=="PASS" and re.fullmatch(r"screen-\d+-\d+(?:-[a-z-]+)?\.png",name) and (out/name).is_file():
             shutil.copyfile(out/name,evidence/name)
             captures.append({"file":name,"scope":row["scope"]})
-    for item in out.glob("design-*.json"):
-        if re.fullmatch(r"design-\d+-\d+(?:-[a-z-]+)?\.json",item.name):shutil.copyfile(item,evidence/item.name)
+    for item in list(out.glob("design-*.json"))+list(out.glob("vibe-*.json")):
+        if re.fullmatch(r"(?:design|vibe)-\d+-\d+(?:-[a-z-]+)?\.json",item.name):shutil.copyfile(item,evidence/item.name)
     if len(captures)!=len(before.get("captures",[])):raise ValueError("Candidate capture coverage differs from baseline")
     public={"commit":after["commit"],"candidate_sha256":manifest["candidate_sha256"],"verdict":after["verdict"],
             "counts":dict(Counter(r["status"] for r in after["checks"])),"checks":after["checks"],

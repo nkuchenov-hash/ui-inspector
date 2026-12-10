@@ -5,6 +5,7 @@ on:
     paths:
       - 'web/**'
       - 'design_review.py'
+      - 'vibe_catalog.py'
       - 'golos_r3_review.py'
       - 'review_queue.py'
       - 'examples/golos-r1-visual-review.json'
@@ -37,6 +38,8 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      UI_INSPECTOR_VIBE_CACHE: ${{ github.workspace }}/vibe-source-cache
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -63,6 +66,8 @@ jobs:
       - run: npm ci --ignore-scripts --prefix inspector
       - run: python -m pip install -r inspector/requirements.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Load all pinned Vibe Cat source documents
+        run: python inspector/vibe_catalog.py --prepare "$UI_INSPECTOR_VIBE_CACHE"
       - name: Retrieve verified baseline publication
         id: previous
         if: ${{ inputs.full-expert-review != true }}
@@ -70,7 +75,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: github-pages
-          run-id: 48525923235
+          run-id: 48560666630
           github-token: ${{ github.token }}
           path: baseline-artifact
       - name: Restore exact audited baseline when available
@@ -78,8 +83,8 @@ jobs:
         if: ${{ steps.previous.outcome == 'success' && inputs.full-expert-review != true }}
         run: |
           set -euo pipefail
-          if ! git -C inspector fetch --depth=1 origin 6c30e708ee85f74d2cbeeb3ef13d0622ad70cff2; then exit 0; fi
-          if ! git -C inspector diff --quiet 6c30e708ee85f74d2cbeeb3ef13d0622ad70cff2 HEAD -- inspector.py design_review.py expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry requirements.txt package-lock.json golos_review_cycle.py proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
+          if ! git -C inspector fetch --depth=1 origin b3cf3fb2d9a67805146247712d25879bd994f642; then exit 0; fi
+          if ! git -C inspector diff --quiet b3cf3fb2d9a67805146247712d25879bd994f642 HEAD -- expert_review.py ai_cpu_review.py skill_review_context.py ci_static.py elements.py accessibility.py scenarios.py browser_metrics.py audit_results.py rule_registry.py registry/catalog.json registry/sources.json requirements.txt package-lock.json proposal_builder.py revision_compare.py examples/golos-surface-r2.json; then
             echo "Audit engine changed; refreshing both baselines."
             exit 0
           fi
@@ -105,7 +110,7 @@ jobs:
               folder.rename("site")
               shutil.copytree("inspector/web","site",dirs_exist_ok=True)
               with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("reused=true\n")
-              print("Restored fully tested R1 and R2 publication from run 48525923235.")
+              print("Restored historical published evidence from run 48560666630. R3 receives a new audit; older reports are not relabeled.")
           PY
       - name: Prepare isolated Surface test fixture
         if: steps.restore.outputs.reused != 'true'
@@ -138,7 +143,7 @@ jobs:
               keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
               if keys:
                   routes=[r for r in routes if 'tab=settings' not in r]+['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
-          cfg={'name':'GOLOS Surface','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'interaction_selector':'.app .main button:not(:disabled), .app .main input[type=checkbox]','geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
+          cfg={'name':'GOLOS Surface','platform':'web','catalog_root_selector':'.app','catalog_capabilities':['russian-copy'],'routes':routes,'widths':[360,390,800,960,1280],'interaction_selector':'.app .main button:not(:disabled), .app .main input[type=checkbox]','geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
           (root/'ui-inspector.json').write_text(json.dumps(cfg,ensure_ascii=False),encoding='utf-8')
           print('Source SHA256:',hashlib.sha256(html.encode()).hexdigest())
           print('Routes:',routes)
@@ -183,7 +188,7 @@ jobs:
               keys=re.findall(r'([a-zA-Z_]\w*)\s*:',match.group(1))
               if keys:
                   routes=[r for r in routes if 'tab=settings' not in r]+['/?tab=settings&theme='+theme+'&section='+key for theme in ['light','dark'] for key in keys]
-          cfg={'name':'GOLOS Surface R1','platform':'web','routes':routes,'widths':[360,390,800,960,1280],'interaction_selector':'.app .main button:not(:disabled), .app .main input[type=checkbox]','geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
+          cfg={'name':'GOLOS Surface R1','platform':'web','catalog_root_selector':'.app','catalog_capabilities':['russian-copy'],'routes':routes,'widths':[360,390,800,960,1280],'interaction_selector':'.app .main button:not(:disabled), .app .main input[type=checkbox]','geometry_checks':[{'id':'PREF.SURFACE.SQUARE','selector':'.surfaceKeys>.surfaceKey','kind':'square','tolerance':2},{'id':'PREF.SURFACE.PEERS','selector':'.surfaceKeys>.surfaceKey','kind':'equal-size','tolerance':2}],'design_checks':[{'id':'PREF.SURFACE.NO-BOUNCE','selector':'.surfaceKey','property':'transform','expected':'none'}]}
           (root/'ui-inspector.json').write_text(json.dumps(cfg,ensure_ascii=False),encoding='utf-8')
           print('Source SHA256:',hashlib.sha256(html.encode()).hexdigest())
           print('Routes:',routes)
@@ -256,8 +261,8 @@ jobs:
                   (dst/'evidence').mkdir(exist_ok=True)
                   shutil.copyfile(src/name,dst/'evidence'/name)
                   captures.append({'file':name,'scope':row['scope']})
-          for measure in src.glob('design-*.json'):
-              if re.fullmatch(r'design-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
+          for measure in list(src.glob('design-*.json'))+list(src.glob('vibe-*.json')):
+              if re.fullmatch(r'(?:design|vibe)-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
                   (dst/'evidence').mkdir(exist_ok=True)
                   shutil.copyfile(measure,dst/'evidence'/measure.name)
           public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures,'design_review':report['design_review'],'expert_review':json.loads((src/'expert-review.json').read_text(encoding='utf-8'))}
@@ -273,8 +278,8 @@ jobs:
                   (dst/'r1-evidence').mkdir(exist_ok=True)
                   shutil.copyfile(src/name,dst/'r1-evidence'/name)
                   captures.append({'file':name,'scope':row['scope']})
-          for measure in src.glob('design-*.json'):
-              if re.fullmatch(r'design-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
+          for measure in list(src.glob('design-*.json'))+list(src.glob('vibe-*.json')):
+              if re.fullmatch(r'(?:design|vibe)-\d+-\d+(?:-[a-z-]+)?\.json',measure.name):
                   (dst/'r1-evidence').mkdir(exist_ok=True)
                   shutil.copyfile(measure,dst/'r1-evidence'/measure.name)
           public={'commit':report['commit'],'verdict':report['verdict'],'counts':dict(Counter(r['status'] for r in checks)),'checks':checks,'captures':captures,'design_review':report['design_review'],'expert_review':json.loads((src/'expert-review.json').read_text(encoding='utf-8'))}
@@ -371,6 +376,10 @@ jobs:
                   page.locator('[data-tab=lab]').click()
                   page.wait_for_function("document.querySelector('img.capture').complete && document.querySelector('img.capture').naturalWidth>0")
                   assert 'r3-evidence/' in page.locator('img.capture').get_attribute('src')
+                  page.locator('[data-tab=skills]').click()
+                  assert page.get_by_text('Design Taste · 24 Skills',exact=True).count()==1
+                  assert page.get_by_text('Deslop · 4 Skills',exact=True).count()==1
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,'Vibe Cat skills')
                   assert not errors,errors
                   page.close()
               browser.close()

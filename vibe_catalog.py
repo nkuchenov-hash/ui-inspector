@@ -142,7 +142,7 @@ MEASURE="""selector => {
  const id=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/).slice(0,3).join('.'):'');
  const text=e=>(e.innerText||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,200);
  const name=e=>{const ids=(e.getAttribute('aria-labelledby')||'').split(/\\s+/).filter(Boolean);
-  return (e.getAttribute('aria-label')||ids.map(x=>document.getElementById(x)?.textContent||'').join(' ')||Array.from(e.labels||[]).map(x=>x.textContent).join(' ')||text(e)||e.getAttribute('title')||e.getAttribute('alt')||e.getAttribute('value')||'').trim().slice(0,200)};
+  return (e.getAttribute('aria-label')||ids.map(x=>document.getElementById(x)?.textContent||'').join(' ')||Array.from(e.labels||[]).map(x=>x.textContent).join(' ')||text(e)||e.getAttribute('title')||e.getAttribute('alt')||(e.matches('input[type=submit],input[type=button]')?e.getAttribute('value'):'')||'').trim().slice(0,200)};
  const controls=Array.from(root.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=switch],[role=checkbox]')).filter(visible).filter(e=>!e.disabled&&e.getAttribute('aria-hidden')!=='true');
  const nodes=Array.from(root.querySelectorAll('h1,h2,h3,h4,p,label,small,span,strong,button,a[href],input,select,textarea,kbd')).filter(visible);
  let type=[],motion=[],copy=[],unnamed=[],fonts=new Map(),weights=new Map(),colors=new Map(),labels=[],russian=false;

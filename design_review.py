@@ -4,6 +4,7 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from audit_results import result
 from rule_registry import sources
+from vibe_catalog import RULES as VIBE_RULES
 
 # Curated, scoped interpretations of the pinned guidance, not upstream script execution.
 CRITERIA = {
@@ -21,6 +22,7 @@ CRITERIA = {
     "DESIGN.PRESS": ("apple-design", "Verify immediate pointer-down feedback, continuity and reversible interaction in motion evidence."),
     "DESIGN.STRESS": ("break-ui", "Verify long, empty and extreme content in controlled scenarios."),
 }
+CRITERIA.update(VIBE_RULES)
 # Visible, non-icon text-bearing controls and leaf labels; clipped intentional ellipsis is REVIEW.
 MEASURE = """() => {
  const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth&&s.visibility==='visible'&&s.display!=='none'};
