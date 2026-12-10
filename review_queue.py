@@ -33,6 +33,7 @@ def integrate(report,expert):
                                  "source":source,"source_loaded":source in sources,
                                  "action":f["after"],"priority":"review","status":"AWAITING VALIDATION",
                                  "severity":f["severity"],"location":f["location"],"before":f["before"],"why":f["why"],
+                                 "reviewer":screen.get("reviewer",screen.get("model","visual provider")),"source_note":f.get("source_note",""),
                                  "findings":[{"scope":scope,"status":"REVIEW","message":f["location"]+": "+f["before"]+" — "+f["why"],"evidence":capture}],
                                  "retest":"Inspect matching screen and component after an approved fix. Require before/after visual evidence and reviewer confirmation."})
         cpu=screen.get("cpu_observation",{})
@@ -65,7 +66,46 @@ def attach_retest(before,comparison):
         item["status"]="RESOLVED" if outcomes and outcomes["RESOLVED"]==sum(outcomes.values()) else "RETESTED — REVIEW REQUIRED"
     return before
 
-def publish(site):
+def import_agent_review(report, review, evidence_directory):
+    """Import a separately performed visual review only when every capture hash matches."""
+    from design_review import CRITERIA
+    import re
+    if review.get("commit")!=report.get("commit") or review.get("candidate_sha256")!=report.get("candidate_sha256"):
+        raise ValueError("Review revision does not match the candidate")
+    expert=report["expert_review"]
+    by_scope={s["scope"]:s for s in expert["screens"]}
+    verified=[]
+    seen=set()
+    for screen in review["screens"]:
+        scope=screen["scope"]
+        name=screen["capture"]
+        if scope in seen or not re.fullmatch(r"screen-\d+-\d+(?:-[a-z-]+)?\.png",name):raise ValueError("Invalid reviewed capture")
+        seen.add(scope)
+        if scope not in by_scope or by_scope[scope]["capture"]!=name:raise ValueError("Review scope does not match")
+        path=evidence_directory/name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=screen.get("sha256"):
+            raise ValueError("Review capture hash differs")
+        checked=screen["checked"]
+        if not checked or any(c not in CRITERIA for c in checked):raise ValueError("Unknown reviewed criterion")
+        for finding in screen["findings"]:
+            if finding.get("criterion") not in checked or finding.get("severity") not in ("high","medium","low") or any(not isinstance(finding.get(k),str) or not finding[k].strip() for k in ("location","before","after","why")):
+                raise ValueError("Incomplete review finding")
+        verified.append((scope,screen))
+    for scope,screen in verified:
+        current=by_scope[scope]
+        # Preserve preliminary CPU output and any actual provider evidence.
+        prior=current.get("findings",[])
+        findings=prior+[x for x in screen["findings"] if x not in prior]
+        checked=list(dict.fromkeys(current.get("checked",[])+screen["checked"]))
+        current.update(status="REVIEW",reviewer=review["reviewer"],checked=checked,
+                       unreviewed=[c for c in CRITERIA if c not in checked],findings=findings,
+                       sha256=screen["sha256"])
+    expert["reviewed"]=sum(s["status"]=="REVIEW" for s in expert["screens"])
+    expert["reviewers"]=list(dict.fromkeys(expert.get("reviewers",[])+[review["reviewer"]]))
+    expert["agent_review_method"]=review.get("method","")
+    return report
+
+def publish(site,agent_review=None):
     import json
     from golos_review_cycle import restore_evidence
     reports={}
@@ -73,7 +113,13 @@ def publish(site):
         path=site/name
         if not path.is_file():continue
         d=restore_evidence(json.loads(path.read_text(encoding="utf-8")))
-        if d.get("expert_review"):integrate(d,d["expert_review"])
+        if d.get("expert_review"):
+            if name=="golos-r1-report.json" and agent_review is not None:
+                try:import_agent_review(d,agent_review,site/"r1-evidence")
+                except ValueError as error:
+                    d["expert_review"]["import_warning"]=str(error)
+                    print("Visual review not reused:",error)
+            integrate(d,d["expert_review"])
         reports[name]=d
     comparison=site/"golos-r2-comparison.json"
     if comparison.is_file() and "golos-r1-report.json" in reports:
@@ -85,5 +131,6 @@ def publish(site):
 if __name__=="__main__":
     import argparse
     from pathlib import Path
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("site",type=Path);a=p.parse_args()
-    publish(a.site)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("site",type=Path);p.add_argument("--agent-review",type=Path);a=p.parse_args()
+    import json
+    publish(a.site,json.loads(a.agent_review.read_text(encoding="utf-8")) if a.agent_review else None)
