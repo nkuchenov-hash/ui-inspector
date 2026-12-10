@@ -19,7 +19,7 @@ ADDITIONAL={
  "better-design":["references/design-md.md"],
 }
 
-def source_packet(checkouts):
+def source_packet(checkouts, report=None):
     """checkouts contains source-id / pinned-revision trees from trusted CI."""
     docs=[]
     for src in sources():
@@ -37,6 +37,16 @@ def source_packet(checkouts):
                 if len(raw)>1_000_000:raise ValueError("Skill document exceeds size limit")
                 docs.append({"skill":skill,"source":src["id"],"revision":src["revision"],"file":relative,
                              "sha256":hashlib.sha256(raw).hexdigest(),"status":"LOADED","text":raw.decode("utf-8",errors="replace")})
+    if report:
+        from vibe_catalog import source_documents
+        cache=source_documents()
+        coverage=report.get("design_review",{}).get("vibe_catalog",{})
+        for family in coverage.get("families",[]):
+            for unit in family["skills"]:
+                if not unit["applicable"] or unit.get("phase")=="process":continue
+                for ref in unit["sources"]:
+                    src=cache.get((family["id"],family["revision"],ref["path"]),{})
+                    docs.append({"skill":family["id"]+"/"+unit["name"],"source":family["id"],"revision":family["revision"],"file":ref["path"],"status":src.get("status","NOT AVAILABLE"),"sha256":src.get("sha256"),"text":src.get("text",""),"priority":unit.get("priority",3)})
     return docs
 
 def compact_context(docs, scope, measurements, project_context="", max_chars=36000):

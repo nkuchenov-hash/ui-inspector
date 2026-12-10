@@ -5,6 +5,8 @@ on:
     paths:
       - 'web/**'
       - 'design_review.py'
+      - 'design_gate.py'
+      - 'publish_design_gate.py'
       - 'vibe_catalog.py'
       - 'golos_r3_review.py'
       - 'review_queue.py'
@@ -320,6 +322,8 @@ jobs:
           args=()
           if [[ "$FULL_REVIEW" == "true" ]]; then args=(--full-expert); fi
           python inspector/golos_r3_review.py --root r3 --site site --out r3-report --skills skills --review inspector/examples/golos-r1-visual-review.json "${args[@]}"
+      - name: Evaluate independent design promotion gate
+        run: python inspector/publish_design_gate.py site
       - name: Test web console
         run: |
           python - <<'PY'

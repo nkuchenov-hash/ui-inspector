@@ -40,10 +40,10 @@ def one(directory, screenshot, docs, context, endpoint, model, key, allow_remote
         return {**metadata,"status":"NOT TESTED","checked":[],"unreviewed":list(CRITERIA),"findings":[],"error":type(error).__name__}
 
 def batch(directory, checkouts, out, *, endpoint="", model="", key=None, allow_remote=False, context="", max_captures=300, local_cpu=False):
-    docs=source_packet(checkouts)
+    report=json.loads((directory/"report.json").read_text(encoding="utf-8"))
+    docs=source_packet(checkouts,report)
     out.mkdir(parents=True,exist_ok=True)
     manifest=save_manifest(out,docs)
-    report=json.loads((directory/"report.json").read_text(encoding="utf-8"))
     captures=[r for r in report["checks"] if r["id"]=="WEB.HTTP" and r["status"]=="PASS" and re.fullmatch(r"screen-\d+-\d+(?:-[a-z-]+)?\.png",r["evidence"])]
     # Select representative phone and desktop first, then remaining audited configurations.
     def priority(r):
