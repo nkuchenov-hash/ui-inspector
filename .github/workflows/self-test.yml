@@ -57,6 +57,7 @@ jobs:
       enforce: false
       engine-ref: ${{ github.event.pull_request.head.sha || github.sha }}
       static-directory: demo
+      lighthouse: true
 
   public-project-audit:
     uses: ./.github/workflows/public-project-audit.yml

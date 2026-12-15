@@ -2,7 +2,18 @@
 
 **GitHub-first project quality tooling. No dedicated server is required.**
 
-Repository and browser quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+Repository, component, browser and native quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+
+## Start here
+
+- [Run a public project audit](https://github.com/nkuchenov-hash/ui-inspector/actions/workflows/public-project-audit.yml): choose an owned public repository, ref, and a static directory if available. Enable `lighthouse` only for trusted static content; enable `storybook` for prebuilt story previews. The public job returns a privacy-preserving summary.
+- For private repositories and live preview URLs, use the pinned reusable workflow inside the target repository. Keep evidence in private caller artifacts. Choose the exact engine SHA; the default is an immutable combined-engine revision. Use the same reviewed revision for both the workflow and engine.
+- Run the local authenticated panel using `python app.py` for project history, evidence, and local AI review. Use CLI adapters for trusted native devices and Maestro flows. No dedicated server is required.
+- The [public web console](https://nkuchenov-hash.github.io/ui-inspector/) is a published GOLOS example and review viewer, not a generic authenticated remote execution service. The actual engine runs in GitHub Actions or locally.
+- Read the technical gate and design review separately. A finding links to measured evidence; subjective aesthetic judgments, physical hardware and incomplete scope remain REVIEW or NOT TESTED. Do not equate imported skills with certified use.
+
+New tool options in the reusable workflow: `static-directory`, `lighthouse: true`, `storybook: true`, `scenarios: true`. Lighthouse runs on the static index in a separate Chrome process; Storybook discovers story iframe routes. Enable only the applicable options and configure required rule IDs before enforcement.
+
 
 ## Use from GitHub
 
@@ -30,7 +41,7 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The pinned source packages have verified imports; individual task use and complete rule coverage require explicit review.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.

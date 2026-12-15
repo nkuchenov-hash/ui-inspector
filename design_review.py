@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from collections import Counter, defaultdict
 from audit_results import result
-from rule_registry import sources
+from rule_registry import sources, skill_matrix
 from vibe_catalog import RULES as VIBE_RULES
 
 # Curated, scoped interpretations of the pinned guidance, not upstream script execution.
@@ -190,13 +190,17 @@ def build_checklists(doc):
     by=defaultdict(list)
     for row in doc["checks"]:by[row["id"]].append(row)
     packages=[]
+    related={entry['name']:entry for entry in skill_matrix()}
     for source in sources():
         if source["id"]=="cue-design": names=["cue-design"]
         elif source.get("installable"):
             names=list(dict.fromkeys(x for group in source.get("profiles",{}).values() for x in group))
         else:continue
         for name in names:
-            rules=MAPPING.get(name,[])
+            coverage=related.get(name,{})
+            # Keep task-specific reference tools out of automatic certification.
+            rules=list(dict.fromkeys(MAPPING.get(name,[])+coverage.get('related_checks',[])+coverage.get('review_checks',[]))) if name in MAPPING else coverage.get('related_checks',[])
+            if doc.get('platform') and source.get('installable') and name not in source.get('profiles',{}).get(doc['platform'],[]): rules=[]
             matches=[r for rule in rules for r in by.get(rule,[])]
             counts=Counter(r["status"] for r in matches)
             if not rules:
@@ -206,7 +210,7 @@ def build_checklists(doc):
                 status="NOT TESTED";reason="Applicable guidance, but no executed check evidence."
             else:
                 status="PARTIAL";reason="Scoped automated/observed checks; remaining expert criteria require explicit review."
-            packages.append(dict(skill=name,source=source["id"],revision=source.get("revision"),url=source["url"],status=status,reason=reason,rules=rules,counts=dict(counts)))
+            packages.append(dict(skill=name,source=source["id"],revision=source.get("revision"),url=source["url"],status=status,reason=reason,rules=rules,counts=dict(counts),related_checks=coverage.get('related_checks',[]),review_checks=coverage.get('review_checks',[]),scope=coverage.get('scope','Reference-only guidance; expert judgment required.')))
     checks=[]
     improvements=[]
     for rule,rows in by.items():

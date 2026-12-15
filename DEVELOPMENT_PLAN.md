@@ -1,5 +1,11 @@
 # UI Inspector development plan
 
+## Current acceptance policy — 2026-12-15
+
+The deliverable is the standalone GitHub-first toolkit, not onboarding or repairing specific downstream repositories. Dedicated hosting is not required. The former Work and toolkit branches have been reconciled; both sets of checks are present in the integration candidate. The rule registry contains 48 explicit entries, and all 23 pinned skill packages have a related-check/review matrix. Vibe Cat coverage and independent/assisted visual decisions are preserved. The real-tool tests and combined CI are the acceptance evidence; old historical notes below are not current status.
+
+The public Pages console displays an example review, not a universal hosted execution service. Audits run through GitHub Actions or the local engine. The remaining coverage limitations are real physical/native hardware and cross-platform behavior, compositor-level performance, complete accessibility, independently established agent use, and expert visual approval. These must stay explicitly untested or review-required rather than becoming automatic PASS.
+
 Baseline: `main` at `91878366fb3d81f3b92498bc20ace2521e78b301`. No other remote
 heads or tags were present at initial audit. CI [47213054588](https://github.com/nkuchenov-hash/ui-inspector/actions/runs/47213054588)
 passed on this exact revision. Preserve reusable CLI, report paths, and approved baselines.

@@ -41,4 +41,17 @@ class ToolkitTests(unittest.TestCase):
         for entry in matrix:
             self.assertTrue(entry["scope"])
             self.assertTrue(set(entry["related_checks"]+entry["review_checks"])<=rule_ids)
+    def test_combined_skill_and_work_design_checklist(self):
+        from design_review import build_checklists
+        from audit_results import result
+        doc={"commit":"test","platform":"web","verdict":"BLOCK","checks":[
+            result("LH.PERFORMANCE","FAIL","Below threshold","lighthouse-report.json","fixture","advisory"),
+            result("DESIGN.CLIP","REVIEW","Inspect clipping","screen-0-390.png","fixture","advisory")
+        ]}
+        checklist=build_checklists(doc)
+        row=next(x for x in checklist["skills"] if x["skill"]=="animation-performance")
+        self.assertIn("LH.PERFORMANCE",row["rules"])
+        self.assertEqual(row["status"],"PARTIAL")
+        self.assertTrue(any(x["id"]=="DESIGN.CLIP" for x in checklist["improvements"]))
+        self.assertEqual(checklist["design_verdict"],"REVIEW REQUIRED")
 if __name__=="__main__":unittest.main()

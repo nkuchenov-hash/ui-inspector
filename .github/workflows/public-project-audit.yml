@@ -11,6 +11,14 @@ on:
         required: false
         type: string
         default: ''
+      lighthouse:
+        description: Run Lighthouse on explicitly trusted static content (separate Chrome process)
+        type: boolean
+        default: false
+      storybook:
+        description: Audit prebuilt Storybook story previews from the selected static directory
+        type: boolean
+        default: false
       ref:
         description: Branch, tag or commit (empty uses default branch)
         required: false
@@ -25,6 +33,14 @@ on:
         required: false
         type: string
         default: ''
+      lighthouse:
+        description: Run Lighthouse on explicitly trusted static content (separate Chrome process)
+        type: boolean
+        default: false
+      storybook:
+        description: Audit prebuilt Storybook story previews from the selected static directory
+        type: boolean
+        default: false
       ref:
         required: false
         type: string
@@ -70,13 +86,22 @@ jobs:
         if: inputs.site-directory != ''
       - run: python -m playwright install --with-deps chromium
         if: inputs.site-directory != ''
+      - name: Install Lighthouse for trusted fixtures
+        if: inputs.lighthouse && inputs.site-directory != ''
+        run: npm install --global --ignore-scripts lighthouse@12.6.1
       - name: Read-only audit
         env:
           SITE_DIRECTORY: ${{ inputs.site-directory }}
+          LIGHTHOUSE: ${{ inputs.lighthouse }}
+          STORYBOOK: ${{ inputs.storybook }}
         run: |
           if [[ -n "$SITE_DIRECTORY" ]]; then
-            python inspector/ci_static.py project --site-directory "$SITE_DIRECTORY" --out audit-report
+            args=(project --site-directory "$SITE_DIRECTORY" --out audit-report)
+            if [[ "$LIGHTHOUSE" == "true" ]]; then args+=(--lighthouse); fi
+            if [[ "$STORYBOOK" == "true" ]]; then args+=(--storybook); fi
+            python inspector/ci_static.py "${args[@]}"
           else
+            if [[ "$LIGHTHOUSE" == "true" || "$STORYBOOK" == "true" ]]; then echo "Select a trusted static directory"; exit 1; fi
             python inspector/inspector.py project --out audit-report
           fi
       - name: Write safe summary
