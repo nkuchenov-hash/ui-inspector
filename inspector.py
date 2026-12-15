@@ -5,6 +5,9 @@ from urllib.parse import urlsplit
 from accessibility import scan as axe_scan
 from browser_metrics import OBSERVER, layout_shift
 from elements import capture_controls
+from design_review import capture_design, build_checklists
+from vibe_catalog import capture as capture_vibe, build_coverage
+from motion_evidence import capture_motion
 from audit_results import STATUSES, result as item, release_gate
 from rule_registry import annotate
 from repository_inventory import inventory
@@ -182,6 +185,9 @@ def browser(base,cfg,out,fixture=None,auth_cookie=None,read_only_network=False,a
                         rows.append(item("WEB.HTTP","PASS" if ok else "FAIL",f"HTTP {response.status if response else 'unknown'}",pic,scope))
                         if not ok: continue
                     capture_controls(page, out, stem)
+                    rows+=capture_design(page,scope,out,stem,mobile,cfg,allow_interactions=enabled)
+                    rows+=capture_vibe(page,scope,out,stem,cfg)
+                    rows+=capture_motion(page,scope,out,stem,cfg,enabled)
                     if cfg.get("_visual_dir"):
                         from visual import check
                         diff=f"diff-{stem}.png"
@@ -223,15 +229,15 @@ def report(out,doc):
     out.mkdir(parents=True,exist_ok=True)
     (out/"report.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding="utf-8")
     esc=lambda x:html.escape(str(x),quote=True)
-    from panel_views import STYLE
+    from panel_views import STYLE, table
     sections = {status: [] for status in STATUSES}
     for r in doc["checks"]:
         evidence = []
         refs = r["evidence"].split(" | ")
         for ref in refs:
-            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout)-\d+-\d+(?:-[a-z-]+)?\.json|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)|lighthouse-report\.json|maestro-report\.xml", ref) and (out/ref).is_file():
+            if re.fullmatch(r"(?:screen|diff|baseline)-\d+-\d+(?:-[a-z-]+)?\.png|(?:axe|layout|vibe|design)-\d+-\d+(?:-[a-z-]+)?\.json|motion-\d+-\d+(?:-[a-z]+)?-[a-z0-9-]+\.(?:png|json)|scenario-\d+-\d+(?:-[a-z-]+)?-[a-z0-9][a-z0-9_-]{0,39}\.(?:png|json)|native-(?:screen\.png|metadata\.json|hierarchy\.json)|lighthouse-report\.json|maestro-report\.xml", ref) and (out/ref).is_file():
                 label = {"screen": "Current", "diff": "Pixel diff", "baseline": "Baseline",
-                         "axe": "Accessibility results", "layout": "Layout shifts", "scenario": "Scenario evidence", "native": "Native evidence", "lighthouse": "Lighthouse evidence", "maestro": "Maestro report"}[ref.split("-")[0]]
+                         "axe": "Accessibility results", "layout": "Layout shifts", "vibe": "Vibe Cat measurements", "design": "Design measurements", "motion": "Motion evidence", "scenario": "Scenario evidence", "native": "Native evidence", "lighthouse": "Lighthouse evidence", "maestro": "Maestro report"}[ref.split("-")[0]]
                 evidence.append(f'<a href="{ref}">{label}</a>')
             else:
                 evidence.append(esc(ref))
@@ -258,13 +264,18 @@ def report(out,doc):
             groups_view.append(f'<h3>{esc(label.replace("_", " ").capitalize())} ({group["count"]})</h3><ul>{paths}</ul>')
         if groups_view:
             inventory_view = '<details><summary>Repository inventory</summary>' + "".join(groups_view) + '</details>'
+    review=doc.get('design_review',{})
+    checklist_view=''
+    if review:
+        (out/'checklists.json').write_text(json.dumps(review,ensure_ascii=False,indent=2),encoding='utf-8')
+        checklist_view='<section><h2>Design review checklist</h2><p>'+esc(review['design_verdict'])+'</p>'+table(('Skill','Status','Source','Scope'),((r['skill'],r['status'],r['source'],r['reason']) for r in review['skills']),'Skill coverage')+table(('Rule','Source','Results','Criterion'),((r['id'],r['source'],r['counts'],r['criterion']) for r in review['checks']),'Audit checklist')+'</section><section><h2>Improvement checklist</h2>'+table(('Priority','Rule','Action','Open findings','Retest'),((r['priority'],r['id'],r['action'],len(r['findings']),r['retest']) for r in review['improvements']),'Improvement checklist')+'<p><a href="checklists.json">Full checklist and evidence references</a></p></section>'
     (out/"index.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>Audit · UI Inspector</title><style>{STYLE}</style></head>'
         f'<body><main><h1>{esc(doc["project"])}</h1><p>{esc(doc["verdict"])}</p>'
         f'<p>Source commit <code>{esc(doc["commit"])}</code></p><p>{status_links}</p>'
-        + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
+        + checklist_view + inventory_view + "".join(groups) + "</main></body></html>", encoding="utf-8")
 
 def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scenarios=False,native_session=None,extra_checks=None):
     cfg={**cfg,"name":cfg.get("name",root.name)}
@@ -295,6 +306,8 @@ def run(root,cfg,base,out,*,auth_cookie=None,read_only_network=False,allow_scena
     verdict, gate = release_gate(rows, required)
     annotate(rows, {rule.get("id", f"DSG-{i + 1}") for i, rule in enumerate(cfg.get("design_checks", []))})
     doc=dict(version=VERSION,project=cfg.get("name",root.name),platform=platform,commit=commit,timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat(),verdict=verdict,gate=gate,inventory=repo_inventory,checks=rows)
+    doc['design_review']=build_checklists(doc)
+    doc['design_review']['vibe_catalog']=build_coverage(doc,cfg)
     report(out,doc);return doc
 
 def main():

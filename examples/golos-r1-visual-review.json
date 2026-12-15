@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "commit": "1d99e9e3a84f664886b393b2a557aa4609e8d85d",
+  "reviewer": "GPT-6.2 visual review",
+  "evidence_run": 48526929576,
+  "baseline_run": 48522936205,
+  "method": "Inspection of 11 actual dark-theme desktop screenshots; static visual review only, no user acceptance or native testing.",
+  "screens": [
+    {
+      "scope": "/?tab=record&theme=dark @ 1280px",
+      "capture": "screen-5-1280.png",
+      "sha256": "f07442e9b8591ffdbe78ae46160b7d5f34029f8a67e21867187cdec7a515e277",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY",
+        "DESIGN.COHERENCE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "high",
+          "location": "Плитка «Диктовка», нижний левый угол",
+          "before": "Основное действие «Записать» значительно мельче таймера и выглядит как служебная подпись.",
+          "after": "Сделать команду записи явным центром управления внутри существующей оптической плитки; таймер и горячая клавиша остаются вторичными.",
+          "why": "Основное действие должно распознаваться прежде метаданных.",
+          "source_note": "impeccable: critique-rubric.md — single focus and visual hierarchy"
+        },
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "medium",
+          "location": "Четыре плитки, нижняя половина",
+          "before": "Название модели, значение режима и состояние автовставки имеют разные вертикальные привязки и разные способы выбора.",
+          "after": "Ввести общую внутреннюю сетку: название, главное значение, строка действия; сохранить различную семантику выбора модели, режима и переключателя.",
+          "why": "Повторяющийся компонент должен иметь предсказуемые визуальные ключевые линии.",
+          "source_note": "better-design: design-md.md — alignment; ui-ux-pro-max: consistency"
+        },
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "Редактор текста, верхний блок",
+          "before": "Заголовок расположен над двумя кнопками, обе прижаты к левой части при наличии широкой свободной области.",
+          "after": "Разместить заголовок слева и компактные действия справа в одной строке; сохранить disabled-состояние пустого текста.",
+          "why": "Снижается лишняя вертикальная вложенность и проясняется роль редактора.",
+          "source_note": "impeccable: critique-rubric.md — grouping"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=call&theme=dark @ 1280px",
+      "capture": "screen-6-1280.png",
+      "sha256": "ad4bce9d204d77a719b5a2ce7667acd708c65ab3ed8d98d41e308c133e7ec56c",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY",
+        "DESIGN.COHERENCE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "Аудиозапись: заголовок и нижняя строка синей панели",
+          "before": "Одна и та же горячая клавиша Ctrl + Shift + R показана дважды.",
+          "after": "Оставить подсказку рядом с действием запуска записи, убрать повтор в заголовке.",
+          "why": "Избыточное повторение не помогает выполнить действие.",
+          "source_note": "impeccable: critique-rubric.md — extraneous load"
+        },
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "high",
+          "location": "Сценарии записи слева",
+          "before": "Выбранный сценарий отличается главным образом цветом и маленькой отметкой; названия и описания визуально сливаются.",
+          "after": "Выделить выбранную строку устойчивой подложкой или ясным состоянием выбора, согласованным с настройками и модельным списком.",
+          "why": "Пользователь должен быстро понимать, какой источник будет записан.",
+          "source_note": "ui-ux-pro-max: state clarity; apple-design: understanding"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=history&theme=dark @ 1280px",
+      "capture": "screen-7-1280.png",
+      "sha256": "9dd8a88ab7c550515d3ba873ad7d7526855c9bca95b6fab4e3c0feec0b91fd26",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY",
+        "DESIGN.COHERENCE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "high",
+          "location": "История: две верхние кнопки",
+          "before": "«Открыть аудиозаписи» и потенциально разрушительная команда «Очистить текстовую историю» имеют одинаковый визуальный вес.",
+          "after": "Отделить очистку от обычной навигации и использовать явно вторичное разрушительное действие; отдельно проверить существующий диалог подтверждения.",
+          "why": "Риск случайного выбора очистки; наличие подтверждения на статическом снимке не проверено.",
+          "source_note": "impeccable: critique-rubric.md — user control and error prevention"
+        },
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "medium",
+          "location": "Строки истории",
+          "before": "Три строки показывают иконку, текст и время, но не дают явной подсказки, что строку можно раскрыть.",
+          "after": "Добавить единый неброский признак раскрытия или выделения строки, если строка действительно интерактивна; проверить клавиатуру отдельно.",
+          "why": "Видимый признак действия сокращает необходимость угадывать поведение.",
+          "source_note": "ui-ux-pro-max: interaction clarity"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=models&theme=dark @ 1280px",
+      "capture": "screen-8-1280.png",
+      "sha256": "dcb8f1a614eb9eef9cf603269b786cc6e08c3dff266f69ce75f901b2a2c5a242",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY",
+        "DESIGN.TASTE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "high",
+          "location": "Список моделей, столбцы скорости и качества",
+          "before": "Слова «Скорость» и «Качество» повторяются в шапке и в каждой строке; сверху отдельно повторяется активная модель.",
+          "after": "Оставить названия столбцов в шапке, использовать значения и полосы в строках, сократить отдельный блок активной модели без потери статуса.",
+          "why": "Увеличивается обзорность сравнения и уменьшается визуальный шум.",
+          "source_note": "impeccable: critique-rubric.md — cognitive load"
+        },
+        {
+          "criterion": "DESIGN.TASTE",
+          "severity": "high",
+          "location": "Список моделей в пределах рабочего окна",
+          "before": "На снимке 1280px видны четыре полные строки и часть пятой; ранее требовалось удобное сравнение всех восьми моделей.",
+          "after": "Использовать компактную таблицу с устойчивыми колонками и более экономным заголовком; проверить все восемь позиций при реальной высоте окна, не удалять сведения.",
+          "why": "Это ранее согласованное требование проекта, а не универсальная норма плотности.",
+          "source_note": "learn-taste: project constraints; better-design: layout"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=logs&theme=dark @ 1280px",
+      "capture": "screen-9-1280.png",
+      "sha256": "666d7f56e4a5698bafd88509dce6ac4ccab033ab9b81331b64e958e09a62506d",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "Логи: блок информации о сборке над выводом",
+          "before": "Версия повторяется в верхнем блоке и нижней строке; панель журнала не занимает доступную рабочую область.",
+          "after": "Сделать сведения о сборке компактной строкой или раскрываемым блоком; позволить журналу занимать оставшееся пространство.",
+          "why": "Основная задача экрана — просмотр и копирование журнала, не дублирование версии.",
+          "source_note": "impeccable: critique-rubric.md — single focus"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=interface @ 1280px",
+      "capture": "screen-16-1280.png",
+      "sha256": "c2c4fa5d73142dc92f85df0262828fca99478a961b5690c8fdae4cca29fe8289",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.SHAPE",
+        "DESIGN.COHERENCE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.SHAPE",
+          "severity": "high",
+          "location": "Настройки: строки темы и языка",
+          "before": "Поля разной ширины прижаты к далёкому правому краю, между подписью и полем остаётся широкая пустая полоса.",
+          "after": "Согласовать ширину селекторов и общий ключевой столбец управления; ограничить ширину формы по содержанию.",
+          "why": "Глаз должен связывать значение с подписью без длинного горизонтального сканирования.",
+          "source_note": "better-design: design-md.md — keylines for settings"
+        },
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "medium",
+          "location": "Боковая навигация настроек",
+          "before": "Активный раздел отличается в основном синим оттенком текста.",
+          "after": "Дать активному разделу устойчивый вес или спокойную подложку без отвергнутой пользователем вертикальной линии.",
+          "why": "Текущее положение должно считываться при беглом взгляде.",
+          "source_note": "ui-ux-pro-max: predictable navigation"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=record @ 1280px",
+      "capture": "screen-17-1280.png",
+      "sha256": "5e3bb40741012178543b4a0b4838bbbc8b2d6c7122e2ec89fab47d58b66cb5cc",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.COHERENCE",
+        "DESIGN.SHAPE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "high",
+          "location": "Настройки записи: автовставка",
+          "before": "Главный экран использует широкий двухпозиционный селектор, здесь то же состояние выражено другим маленьким переключателем.",
+          "after": "Вывести общий компонент переключателя с одним визуальным языком и адаптируемым размером; сохранить одинаковое состояние и функции.",
+          "why": "Разные представления одной функции ухудшают перенос навыка между экранами.",
+          "source_note": "ui-ux-pro-max: consistency; better-design: component roles"
+        },
+        {
+          "criterion": "DESIGN.SHAPE",
+          "severity": "medium",
+          "location": "Горячая клавиша, режим и переключатели",
+          "before": "Управление выровнено по правому краю, но ширины и ключевые линии существенно различаются.",
+          "after": "Ввести общую колонку управления, а внутри — размеры по роли (селектор, клавиша, переключатель).",
+          "why": "Стабильная геометрия форм улучшает сканирование.",
+          "source_note": "better-design: design-md.md — alignment"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=call @ 1280px",
+      "capture": "screen-18-1280.png",
+      "sha256": "6b15bf7c9de562a96f5e591ee4e09f6191dc392201778732a733bddbb4184a0e",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "Подсказка под горячей клавишей",
+          "before": "Текст отправляет пользователя в раздел «Аудиозапись», но выглядит как обычное пояснение.",
+          "after": "Предложить явный переход в соответствующий раздел; не дублировать все настройки сценариев.",
+          "why": "Прямой переход уменьшает лишнее переключение контекста.",
+          "source_note": "impeccable: critique-rubric.md — context switch"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=post @ 1280px",
+      "capture": "screen-19-1280.png",
+      "sha256": "5af3b0bce750c599a5ce99d5e46617146fc8069cba4ded8bb959d616c0675320",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "LLM-постобработка и модель постобработки",
+          "before": "Связанное переключение и выбор модели представлены как две равноправные независимые строки.",
+          "after": "Визуально сгруппировать выбор модели под настройкой LLM; проверить поведение при отключении, не менять функциональность по одному снимку.",
+          "why": "Зависимость между действиями должна быть понятна.",
+          "source_note": "impeccable: critique-rubric.md — grouping"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=app @ 1280px",
+      "capture": "screen-20-1280.png",
+      "sha256": "1b34b288952b98ae044621afd37204b2d5d300583e1eccf55106bb9c5623c32b",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.HIERARCHY"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.HIERARCHY",
+          "severity": "medium",
+          "location": "Приложение: параметры запуска и оверлея",
+          "before": "Три настройки запуска и две настройки оверлея образуют один непрерывный список.",
+          "after": "Сгруппировать запуск и оверлей с небольшим межгрупповым интервалом или лаконичными заголовками, не добавляя карточек.",
+          "why": "Функционально связанные настройки должны читаться как группы.",
+          "source_note": "impeccable: critique-rubric.md — chunking"
+        }
+      ]
+    },
+    {
+      "scope": "/?tab=settings&theme=dark&section=about @ 1280px",
+      "capture": "screen-21-1280.png",
+      "sha256": "248680fb8c57c558583f6c102148afc6ec9441603a6b8e28dcb89daa2851ec69",
+      "status": "REVIEW",
+      "checked": [
+        "DESIGN.COHERENCE"
+      ],
+      "findings": [
+        {
+          "criterion": "DESIGN.COHERENCE",
+          "severity": "low",
+          "location": "О программе",
+          "before": "Экран корректно сообщает ограничения веб-прототипа; информация о версии повторена в нижней строке.",
+          "after": "Сохранить фактическую информацию; при развитии реального приложения представить сведения о сборке как компактные пары ключ–значение. Не заполнять пустоту фиктивными данными.",
+          "why": "Пустое пространство само по себе не ошибка; главное — читаемость и достоверность.",
+          "source_note": "better-design: project scope and product truth"
+        }
+      ]
+    }
+  ]
+}

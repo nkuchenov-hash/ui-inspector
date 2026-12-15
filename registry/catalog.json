@@ -739,6 +739,44 @@
       ]
     },
     {
+      "id": "DESIGN.SELECT.CLIP",
+      "description": "Selected native select text fits the control",
+      "source": "better-design / UI Skills",
+      "category": "design",
+      "severity": "advisory",
+      "method": "browser text measurement with native arrow allowance",
+      "pass_criterion": "Selected and longest option widths fit estimated available area",
+      "evidence": "Screenshot and measured widths",
+      "remediation": "Inspect actual select clipping; remove conflicting max-width and align the control to its content.",
+      "tests": [
+        "test_select_clipping"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
+      "id": "DESIGN.MOTION.EVIDENCE",
+      "description": "Actual rendered interaction state evidence",
+      "source": "apple-design / review-animations",
+      "category": "design",
+      "severity": "advisory",
+      "method": "isolated browser state filmstrip",
+      "pass_criterion": "Not automatically passed; expert review required",
+      "evidence": "Six rendered frames and timing metadata",
+      "remediation": "Inspect purposeful visual feedback and continuity; physical touch and frame rate require separate evidence.",
+      "tests": [
+        "test_motion_evidence"
+      ],
+      "version": 1,
+      "status": "implemented",
+      "applicability": [
+        "web"
+      ]
+    },
+    {
       "id": "LH.PERFORMANCE",
       "source": "lighthouse",
       "description": "Lighthouse lab performance score",
