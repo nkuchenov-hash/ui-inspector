@@ -1,0 +1,13 @@
+{
+  "name": "inspector-storybook-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "storybook build -o storybook-static"
+  },
+  "devDependencies": {
+    "storybook": "8.6.19",
+    "@storybook/html-vite": "8.6.19",
+    "vite": "5.4.21"
+  }
+}

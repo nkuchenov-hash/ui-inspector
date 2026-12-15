@@ -2,7 +2,7 @@
 
 from html import escape
 
-from rule_registry import guidelines, sources
+from rule_registry import guidelines, sources, skill_matrix
 
 STYLE = """
 :root{color-scheme:light dark;--gap:12px;--rule:1px solid GrayText}
@@ -66,4 +66,4 @@ def skills_view():
         ("Source", "Revision", "License", "Profiles and packages", "Status"),
         ((s["id"], s.get("revision", "—")[:12], s.get("license", "—"),
           ", ".join(f"{profile}: {', '.join(names)}" for profile, names in s.get("profiles", {}).items()),
-          s["status"]) for s in sources()), "Skill sources"))
+          s["status"]) for s in sources()), "Skill sources") + "<section><h2>Skill coverage</h2><p>Related checks are not proof of complete coverage or actual skill use.</p>" + table(("Skill", "Related evidence", "Expert review", "Scope"), ((entry["name"], ", ".join(entry["related_checks"]) or "—", ", ".join(entry["review_checks"]) or "—", entry["scope"]) for entry in skill_matrix()), "Skill coverage matrix") + "</section>")

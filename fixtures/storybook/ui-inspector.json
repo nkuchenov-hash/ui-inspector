@@ -1,0 +1,12 @@
+{
+  "name": "storybook-fixture",
+  "platform": "web",
+  "required_skills": [],
+  "widths": [
+    390,
+    1280
+  ],
+  "routes": [
+    "/"
+  ]
+}

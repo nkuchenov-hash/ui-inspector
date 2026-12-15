@@ -1,0 +1,6 @@
+appId: dev.uiinspector.fixture
+---
+- launchApp
+- assertVisible: "Inspector fixture"
+- tapOn: "Change state"
+- assertVisible: "Changed"

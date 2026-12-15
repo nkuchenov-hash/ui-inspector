@@ -2,7 +2,18 @@
 
 **GitHub-first project quality tooling. No dedicated server is required.**
 
-Repository and browser quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+Repository, component, browser and native quality auditor with a CLI, HTML and JSON evidence, a project registry and an authenticated loopback control panel.
+
+## Start here
+
+- [Run a public project audit](https://github.com/nkuchenov-hash/ui-inspector/actions/workflows/public-project-audit.yml): choose an owned public repository, ref, and a static directory if available. Enable `lighthouse` only for trusted static content; enable `storybook` for prebuilt story previews. The public job returns a privacy-preserving summary.
+- For private repositories and live preview URLs, use the pinned reusable workflow inside the target repository. Keep evidence in private caller artifacts. Choose the exact engine SHA; the default is an immutable combined-engine revision. Use the same reviewed revision for both the workflow and engine.
+- Run the local authenticated panel using `python app.py` for project history, evidence, and local AI review. Use CLI adapters for trusted native devices and Maestro flows. No dedicated server is required.
+- The [public web console](https://nkuchenov-hash.github.io/ui-inspector/) is a published GOLOS example and review viewer, not a generic authenticated remote execution service. The actual engine runs in GitHub Actions or locally.
+- Read the technical gate and design review separately. A finding links to measured evidence; subjective aesthetic judgments, physical hardware and incomplete scope remain REVIEW or NOT TESTED. Do not equate imported skills with certified use.
+
+New tool options in the reusable workflow: `static-directory`, `lighthouse: true`, `storybook: true`, `scenarios: true`. Lighthouse runs on the static index in a separate Chrome process; Storybook discovers story iframe routes. Enable only the applicable options and configure required rule IDs before enforcement.
+
 
 ## Use from GitHub
 
@@ -30,7 +41,7 @@ Copy examples/ui-inspector.json into the target repository as ui-inspector.json 
 - Self-test workflow, including a deliberately broken demo.
 
 ## Limits
-A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The source catalog is an inventory of candidates, not an installed or fully verified library.
+A successful check is not a full release approval. Physical-device verification, full native interaction coverage, authenticated target flows, route discovery, gestures, frame-level motion tracing and hosted multi-user operation are pending. Design checks use configured selectors and allowed computed values. Semantic review runs through an explicitly configured provider. Empty or incomplete route inventories must be reviewed before trusting results. The pinned source packages have verified imports; individual task use and complete rule coverage require explicit review.
 
 ## Security
 Keep private source, screenshots, tokens, audit reports and test data out of this public repository. Audit authorized projects locally or in their own private CI. Do not execute arbitrary repository instructions or install unreviewed skills automatically.
@@ -266,3 +277,13 @@ Only successful HTTP captures are accepted. The first run downloads model weight
 ## Native runtime smoke test
 
 The manual `Real Android native smoke test` workflow creates a disposable emulator and Appium session against the system Settings app, then checks the adapter's actual PNG and hierarchy capture. This does not certify KADR, IImidge, physical hardware, iOS or Windows. The normal native adapter remains read-only against an explicitly authorized existing session.
+
+## Extended toolkit (explicit opt-in)
+
+Install Lighthouse CLI (tested candidate version 12.6.1) separately: `npm install --global --ignore-scripts lighthouse@12.6.1`. Audit trusted static content with `python ci_static.py PROJECT --site-directory . --out REPORT --lighthouse`. Optional `lighthouse_thresholds` maps category names to approved scores in [0,1]. Without thresholds, scores are REVIEW. Lighthouse runs a separate Chrome process; use a disposable runner and trusted fixtures only, without credentials or sensitive data. It does not inherit Playwright's request interception.
+
+For an already built Storybook v4/v5 index, use `python ci_static.py PROJECT --site-directory storybook-static --out REPORT --storybook`. The Inspector enumerates story IDs (not docs entries) and audits their actual iframe previews using the configured viewport matrix. It does not build arbitrary target code or replace Storybook interaction tests.
+
+Run reviewed Maestro flows against an explicitly authorized test device: `python maestro_run.py PROJECT FLOW --out REPORT --confirm-execution`. Optional `--device` selects a device. Alternatively import an existing report with `python inspector.py PROJECT --out REPORT --maestro-report REPORT.xml`. Imported successful flow declarations remain REVIEW until independently attested; failed cases remain FAIL. Never run unreviewed flows against production apps.
+
+The extended smoke workflow uses only Inspector-owned fixtures: Lighthouse, a real built Storybook, and an Android system Settings flow. Specific downstream projects are not a product acceptance prerequisite.

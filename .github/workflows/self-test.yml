@@ -57,12 +57,14 @@ jobs:
       enforce: false
       engine-ref: ${{ github.event.pull_request.head.sha || github.sha }}
       static-directory: demo
+      lighthouse: true
 
   public-project-audit:
     uses: ./.github/workflows/public-project-audit.yml
     with:
-      repository: nkuchenov-hash/home-twin
-      site-directory: '.'
+      repository: nkuchenov-hash/ui-inspector
+      ref: main
+      site-directory: demo
 
   verify-skill-catalog:
     runs-on: ubuntu-24.04

@@ -132,6 +132,24 @@
       "url": "https://appium.io/docs/en/latest/reference/api/webdriver/",
       "status": "protocol-reference",
       "installable": false
+    },
+    {
+      "id": "lighthouse",
+      "url": "https://github.com/GoogleChrome/lighthouse",
+      "status": "tool protocol/reference",
+      "installable": false
+    },
+    {
+      "id": "storybook",
+      "url": "https://storybook.js.org/docs/api/main-config/main-config-indexers",
+      "status": "tool protocol/reference",
+      "installable": false
+    },
+    {
+      "id": "maestro",
+      "url": "https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts",
+      "status": "tool protocol/reference",
+      "installable": false
     }
   ]
 }

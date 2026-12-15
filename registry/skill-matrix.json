@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "notice": "Mappings identify related evidence, not proof of complete coverage or skill use. Manual review remains necessary.",
+  "skills": [
+    {
+      "name": "animation-vocabulary",
+      "related_checks": [],
+      "review_checks": [
+        "WEB.MOTION"
+      ],
+      "scope": "Reference: naming motion; no automatic approval."
+    },
+    {
+      "name": "pick-ui-library",
+      "related_checks": [],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Dependency choice; existing library and task fit are reviewed, not mandated."
+    },
+    {
+      "name": "prototype",
+      "related_checks": [
+        "VIS-001",
+        "STORY.RENDER"
+      ],
+      "review_checks": [
+        "UX.HIERARCHY"
+      ],
+      "scope": "Compare genuinely different variants; explicit design selection is manual."
+    },
+    {
+      "name": "ask-emil",
+      "related_checks": [],
+      "review_checks": [
+        "AI.USAGE"
+      ],
+      "scope": "Task routing and declared application traceability."
+    },
+    {
+      "name": "emil-design-eng",
+      "related_checks": [
+        "MOB-001",
+        "MOB-002",
+        "DESIGN.TOKENS"
+      ],
+      "review_checks": [
+        "UX.HIERARCHY",
+        "UX.SYSTEM",
+        "WEB.MOTION"
+      ],
+      "scope": "Interaction craft, component detail and visual judgment."
+    },
+    {
+      "name": "animate",
+      "related_checks": [
+        "WEB.MOTION"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Inspect purpose, duration, easing, origin and interruption."
+    },
+    {
+      "name": "choreograph",
+      "related_checks": [
+        "WEB.MOTION"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Coordinated motion, timing and stillness."
+    },
+    {
+      "name": "apple-design",
+      "related_checks": [
+        "WEB.GESTURES",
+        "WEB.MOTION",
+        "DESIGN.TOKENS"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Physical motion and typography; platform conventions remain context-specific."
+    },
+    {
+      "name": "gestures",
+      "related_checks": [
+        "WEB.GESTURES"
+      ],
+      "review_checks": [
+        "NATIVE.DEVICE",
+        "WEB.MOTION"
+      ],
+      "scope": "Tracking, momentum, interruption and real hardware."
+    },
+    {
+      "name": "mobile-native",
+      "related_checks": [
+        "MOB-001",
+        "MOB-002",
+        "WEB.INPUTS",
+        "WEB.VIEWPORT",
+        "WEB.GESTURES"
+      ],
+      "review_checks": [
+        "WEB.DEVICE"
+      ],
+      "scope": "Viewport and touch diagnostics; safe-area and real-device behavior require separate evidence."
+    },
+    {
+      "name": "animation-performance",
+      "related_checks": [
+        "WEB.MOTION",
+        "WEB.CLS",
+        "LH.PERFORMANCE"
+      ],
+      "review_checks": [
+        "WEB.DEVICE"
+      ],
+      "scope": "Lab frame samples and layout metrics; compositor presentation remains distinct."
+    },
+    {
+      "name": "break-ui",
+      "related_checks": [
+        "UX.STRESS",
+        "MOB-002"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Explicit adverse text, list, loading and error scenarios."
+    },
+    {
+      "name": "fix-layout-shift",
+      "related_checks": [
+        "WEB.CLS",
+        "LH.PERFORMANCE"
+      ],
+      "review_checks": [
+        "WEB.MOTION"
+      ],
+      "scope": "Layout stability in tested load conditions; interaction and slow-network coverage must be scoped."
+    },
+    {
+      "name": "review-animations",
+      "related_checks": [
+        "WEB.MOTION",
+        "WEB.CLS"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Review motion purpose, timing, easing, properties, origin and accessibility."
+    },
+    {
+      "name": "find-animation-opportunities",
+      "related_checks": [],
+      "review_checks": [
+        "WEB.MOTION",
+        "UX.SYSTEM"
+      ],
+      "scope": "Expert decision whether a missing animation would be useful."
+    },
+    {
+      "name": "improve-animations",
+      "related_checks": [
+        "WEB.MOTION",
+        "WEB.CLS"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Prioritized motion findings and implementation plans."
+    },
+    {
+      "name": "remove-animations",
+      "related_checks": [
+        "WEB.MOTION"
+      ],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Review whether existing motion is justified."
+    },
+    {
+      "name": "animate-expo",
+      "related_checks": [
+        "NATIVE.CAPTURE",
+        "MAESTRO.FLOW"
+      ],
+      "review_checks": [
+        "NATIVE.DEVICE",
+        "WEB.MOTION"
+      ],
+      "scope": "Native interaction evidence is not motion-quality or UI-thread proof."
+    },
+    {
+      "name": "ask-sonner",
+      "related_checks": [],
+      "review_checks": [
+        "UX.SYSTEM"
+      ],
+      "scope": "Review only when Sonner is actually used."
+    },
+    {
+      "name": "learn-taste",
+      "related_checks": [
+        "DESIGN.TOKENS"
+      ],
+      "review_checks": [
+        "AI.USAGE"
+      ],
+      "scope": "Only approved preference records; project contract has priority."
+    },
+    {
+      "name": "impeccable",
+      "related_checks": [
+        "DESIGN.TOKENS",
+        "A11Y.AXE",
+        "MOB-002",
+        "VIS-001",
+        "WEB.MOTION"
+      ],
+      "review_checks": [
+        "UX.HIERARCHY",
+        "UX.SYSTEM",
+        "UX.REFERENCE"
+      ],
+      "scope": "Review layout, copy, hierarchy, visual quality and responsive behavior."
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "related_checks": [
+        "A11Y.AXE",
+        "MOB-001",
+        "MOB-002",
+        "DESIGN.TOKENS",
+        "WEB.CLS",
+        "LH.PERFORMANCE",
+        "UX.STRESS"
+      ],
+      "review_checks": [
+        "UX.HIERARCHY",
+        "UX.SYSTEM"
+      ],
+      "scope": "Audit applicable design, accessibility and performance guidelines; do not impose generic style on project."
+    },
+    {
+      "name": "better-design",
+      "related_checks": [
+        "DESIGN.TOKENS",
+        "VIS-001",
+        "UX.STRESS",
+        "A11Y.AXE",
+        "MOB-002",
+        "WEB.MOTION"
+      ],
+      "review_checks": [
+        "UX.HIERARCHY",
+        "UX.SYSTEM",
+        "UX.REFERENCE"
+      ],
+      "scope": "Evaluate system cohesion, real states and visual originality separately."
+    }
+  ]
+}
