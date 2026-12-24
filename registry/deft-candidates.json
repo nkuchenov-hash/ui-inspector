@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source": "deft-curated-offline",
+  "note": "Three manually selected Deft entries; original SKILL.md and root LICENSE inspected at the pinned commit. References and complete packages have not been reviewed or installed.",
+  "results": [
+    {
+      "name": "better-typography",
+      "pathSlug": "jakubkrehel/better-typography",
+      "description": "Font pairings, semantic type scales, line length, legibility, wrapping, font loading and numeric alignment",
+      "tags": [
+        "typography",
+        "fonts",
+        "readability",
+        "text",
+        "type",
+        "шрифт",
+        "типографика"
+      ],
+      "repository": "https://github.com/jakubkrehel/skills",
+      "revision": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "sourceUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/skills/better-typography/SKILL.md",
+      "source_blob_sha": "0939acbcb1bac9b3e2b6fedb708a848758b5aeaa",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/LICENSE",
+      "license_blob_sha": "6a067e906e1346e640a0cda6ed37c5fb793104e4",
+      "url": "https://usedeft.dev/skills/jakubkrehel/better-typography"
+    },
+    {
+      "name": "better-layout",
+      "pathSlug": "jakubkrehel/better-layout",
+      "description": "Spacing, grouping, layout hierarchy, alignment and responsive structure",
+      "tags": [
+        "layout",
+        "spacing",
+        "responsive",
+        "alignment",
+        "отступы",
+        "композиция"
+      ],
+      "repository": "https://github.com/jakubkrehel/skills",
+      "revision": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "sourceUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/skills/better-layout/SKILL.md",
+      "source_blob_sha": "c89325f8173b51d835b65afcca4eb8d57719fc1d",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/LICENSE",
+      "license_blob_sha": "6a067e906e1346e640a0cda6ed37c5fb793104e4",
+      "url": "https://usedeft.dev/skills/jakubkrehel/better-layout"
+    },
+    {
+      "name": "better-accessibility",
+      "pathSlug": "jakubkrehel/better-accessibility",
+      "description": "Keyboard and focus, semantics, names, contrast, zoom and target areas",
+      "tags": [
+        "accessibility",
+        "contrast",
+        "keyboard",
+        "focus",
+        "readability",
+        "доступность",
+        "контраст"
+      ],
+      "repository": "https://github.com/jakubkrehel/skills",
+      "revision": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "sourceUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/skills/better-accessibility/SKILL.md",
+      "source_blob_sha": "3197a11c835cdb19a05045c3942e0f466d796aee",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/jakubkrehel/skills/blob/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/LICENSE",
+      "license_blob_sha": "6a067e906e1346e640a0cda6ed37c5fb793104e4",
+      "url": "https://usedeft.dev/skills/jakubkrehel/better-accessibility"
+    }
+  ]
+}
