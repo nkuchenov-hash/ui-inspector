@@ -1,0 +1,53 @@
+name: Deft optional discovery smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - deft_catalog.py
+      - skill_catalog.py
+      - tests/test_deft_catalog.py
+      - .github/workflows/deft-smoke.yml
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_deft_catalog.py -v
+  live-public-directory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # External directory downtime must not prevent ordinary offline audits.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Search and read using public generic terms only
+        id: smoke
+        run: |
+          python - <<'PY'
+          from deft_catalog import discover, read_candidate
+          results = discover("typography", 5)["results"]
+          assert results, "No live typography candidates"
+          assert all(r["status"] == "REVIEW" and not r["trusted"] for r in results)
+          candidate = read_candidate(results[0]["pathSlug"])
+          assert candidate["status"] == "REVIEW" and candidate["markdown"]
+          print("Live search and reference read succeeded; all results untrusted, not installed.")
+          PY
+      - name: Report external availability
+        if: always()
+        env:
+          OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          echo "Deft live public-directory smoke: $OUTCOME (optional; not a design or release verdict)" >> "$GITHUB_STEP_SUMMARY"
