@@ -99,7 +99,22 @@ def main():
     operation = parser.add_mutually_exclusive_group()
     operation.add_argument("--import-package", nargs=3, metavar=("SOURCE", "PACKAGE", "CHECKOUT"))
     operation.add_argument("--fetch-package", nargs=2, metavar=("SOURCE", "PACKAGE"))
+    operation.add_argument("--discover-deft", metavar="PUBLIC_QUERY", help="Search unreviewed public Deft candidates (explicit network request)")
+    operation.add_argument("--read-deft", metavar="PATH_SLUG", help="Read unreviewed Deft reference text")
+    parser.add_argument("--deft-reference", metavar="FILE", help="Relative reference filename for --read-deft")
+    parser.add_argument("--deft-limit", type=int, default=10, help="Deft search result limit (1–25)")
     args = parser.parse_args()
+    if args.deft_reference and not args.read_deft:
+        parser.error("--deft-reference requires --read-deft")
+    if args.discover_deft is not None or args.read_deft is not None:
+        from deft_catalog import DeftError, discover, read_candidate
+        try:
+            result = (discover(args.discover_deft, args.deft_limit) if args.discover_deft is not None
+                      else read_candidate(args.read_deft, args.deft_reference))
+        except DeftError as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
     if args.fetch_package:
         result = fetch_version(args.home, *args.fetch_package)
     elif args.import_package:
