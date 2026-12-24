@@ -1,7 +1,8 @@
 """Opt-in read-only discovery of public UI skills. Remote text is untrusted data."""
 import json
 import re
-from urllib.error import URLError
+from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -36,6 +37,8 @@ def _post(payload):
             if response.headers.get_content_type() != "application/json":
                 raise DeftError("Deft returned an unsupported response type")
             raw = response.read(MAX_RESPONSE + 1)
+    except HTTPError as exc:
+        raise DeftError(f"Deft returned HTTP {exc.code}; use --discover-deft-local for pinned candidates") from exc
     except (URLError, OSError, TimeoutError) as exc:
         raise DeftError("Deft discovery is unavailable; local catalog is unaffected") from exc
     if len(raw) > MAX_RESPONSE:
@@ -131,3 +134,20 @@ def read_candidate(slug, reference=None):
             "sourceUrl": source_url, "markdown": markdown, "files": files, "truncated": data["truncated"],
             "status": "REVIEW", "trusted": False, "installed": False,
             "note": "Unpinned remote text. Review original repository, license and immutable commit before importing."}
+
+
+def discover_offline(query, limit=10):
+    """Search the small, explicitly curated candidate index without networking."""
+    if not isinstance(query, str) or not query.strip() or len(query) > 200:
+        raise DeftError("Use 1–200 characters of search terms")
+    if type(limit) is not int or not 1 <= limit <= 25:
+        raise DeftError("Limit must be 1–25")
+    path = Path(__file__).parent / "registry" / "deft-candidates.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    terms = query.casefold().split()
+    results = []
+    for item in data["results"]:
+        haystack = " ".join([item["name"], item["description"], *item["tags"]]).casefold()
+        if all(term in haystack for term in terms):
+            results.append({**item, "status": "REVIEW", "trusted": False, "installed": False})
+    return {"source": data["source"], "note": data["note"], "results": results[:limit]}
