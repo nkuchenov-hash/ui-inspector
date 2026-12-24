@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from deft_catalog import DeftError, discover, read_candidate, _call, ENDPOINT, NoRedirect
+from deft_catalog import DeftError, discover, discover_offline, read_candidate, _call, ENDPOINT, NoRedirect
 
 
 class DeftCatalogTests(unittest.TestCase):
@@ -50,6 +50,19 @@ class DeftCatalogTests(unittest.TestCase):
             with patch("deft_catalog._post", return_value=response):
                 with self.assertRaises(DeftError):
                     _call("search_skills", {"query":"type"})
+
+    def test_offline_search_is_pinned_and_does_not_call_network(self):
+        with patch("deft_catalog._call") as call:
+            result = discover_offline("типографика")
+            self.assertEqual(len(result["results"]), 1)
+            row = result["results"][0]
+            self.assertEqual(row["name"], "better-typography")
+            self.assertEqual(row["status"], "REVIEW")
+            self.assertFalse(row["installed"])
+            self.assertIn(row["revision"], row["sourceUrl"])
+            self.assertEqual(len(row["source_blob_sha"]), 40)
+            self.assertEqual(discover_offline("unknown-topic")["results"], [])
+            call.assert_not_called()
 
     def test_stateless_rpc_payload(self):
         result = {"results":[]}
