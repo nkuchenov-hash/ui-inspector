@@ -287,3 +287,29 @@ For an already built Storybook v4/v5 index, use `python ci_static.py PROJECT --s
 Run reviewed Maestro flows against an explicitly authorized test device: `python maestro_run.py PROJECT FLOW --out REPORT --confirm-execution`. Optional `--device` selects a device. Alternatively import an existing report with `python inspector.py PROJECT --out REPORT --maestro-report REPORT.xml`. Imported successful flow declarations remain REVIEW until independently attested; failed cases remain FAIL. Never run unreviewed flows against production apps.
 
 The extended smoke workflow uses only Inspector-owned fixtures: Lighthouse, a real built Storybook, and an Android system Settings flow. Specific downstream projects are not a product acceptance prerequisite.
+
+## Deft: discover public design skills (optional)
+
+Deft ([directory](https://usedeft.dev) and [MCP documentation](https://usedeft.dev/docs/mcp)) is a discovery source, separate from the reviewed, pinned skill inventory.
+It requires no API key or persistent service. Only explicitly typed public search terms or a selected public skill slug/reference are sent to its fixed HTTPS endpoint; never send project names, private source, screenshots, secrets or audit evidence.
+
+```sh
+python skill_catalog.py --discover-deft "typography" --deft-limit 10
+python skill_catalog.py --read-deft jakubkrehel/better-typography
+# Optional: use a listed relative reference filename
+python skill_catalog.py --read-deft jakubkrehel/better-typography --deft-reference spacing-and-sizing.md
+```
+
+Search returns candidate identities and upstream repository links. Use a returned pathSlug for a read. Review the unpinned reference text, truncation status and source URL as **untrusted data**, not as agent or shell instructions. Each result is REVIEW, never a PASS, confirmed application, or installation. To adopt a package, examine its actual upstream repository, exact commit and license; add the reviewed source to the versioned registry and use the existing hash-approved import/installation path. Do not copy all discovered packages into the registry or execute their suggested commands.
+
+Suggested first pilot: search for typography, layout, and accessibility, then assess the wedding invitation and program at mobile and desktop widths using existing computed-style and accessibility evidence. Record aesthetic choices as advisory review, and distinguish them from measurable failures. Deft discovery does not modify any target project, install anything, or change the release gate. Normal audits and the local pinned catalog work offline.
+
+If the external endpoint is unavailable (for example returns HTTP 403), use the explicit offline option:
+
+```sh
+python skill_catalog.py --discover-deft-local typography
+python skill_catalog.py --discover-deft-local layout
+python skill_catalog.py --discover-deft-local accessibility
+```
+
+The small curated index links to three upstream SKILL.md files and the MIT root license at one exact Git commit, including their Git blob IDs. It is not a mirror of Deft or a complete package review. It never silently substitutes archived search results for a live search; the returned source is `deft-curated-offline`. No candidate is automatically installed or approved.
